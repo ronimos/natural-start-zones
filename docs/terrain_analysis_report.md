@@ -1,7 +1,9 @@
 # Wind Loading and Natural Slab Release on the Seven Sisters Paths
 ### Which paths release naturally, and why — internal research note (November 2026)
 
-This is the first of two notes. It covers **which paths release naturally and why**: terrain, wind loading, stress hotspots and the storm-by-storm test. The [companion note](release_mechanism_note.md) covers **when they release and how a natural slab might start**: the stress threshold, loading rate, hour-by-hour stress before timed releases, avalanche size, and whether natural slabs start in shear.
+> *About this document: written by Ron Simenhois with the help of Claude (Anthropic's AI assistant), which was also used to write much of the analysis code. The hypothesis, field knowledge and interpretation are the author's, and results were reviewed by the author. A plain-language overview of the project is in the [README](../README.md).*
+
+This is the first of two notes. It covers **which paths release naturally and why**: terrain, wind loading, stress hotspots and the storm-by-storm test. The [companion note](release_mechanism_note.md) covers **when they release and how the weak-layer crack behind a natural slab avalanche might start**: the stress threshold, loading rate, hour-by-hour stress before timed releases, avalanche size, and whether natural slabs start in shear.
 
 ---
 
@@ -13,14 +15,14 @@ This is the first of two notes. It covers **which paths release naturally and wh
 - **Storm by storm, the same model predicts natural slab days and which path releases.** The pre-registered test (72-h load, P99 weak-layer stress margin) gives **AUC 0.76 (95 % CI 0.67–0.84, p = 0.001)** over 32 natural events in 16 seasons, and on natural days it ranks the released path above the others (**AUC 0.74, p < 0.001**). Snowfall sets the timing (AUC 0.71 alone) but cannot pick the path; wind loading does.
 - **The 2021–2026 events score as well as the development period** (AUC 0.82). Two model changes — a redrawn Sister #6 start zone and a forest-edge correction — were made after those events were available, though not tuned on them; before the changes the 2021–2026 AUC was already 0.81.
 - **W–NW loading of hotspot terrain tracks the paths' natural counts.** Days per season on which W–NW winds add ≥ 10 Pa to a hotspot patch rank the five paths exactly as their natural days (ρ = 0.97, exact p = 0.033, the minimum attainable); SW loading days do not (ρ ≈ 0.7). Sister #2 gets no W–NW loading days at all.
-- **When paths release — the stress threshold, loading rate, timed releases, avalanche size, and whether natural slabs start in shear — is in the [companion note](release_mechanism_note.md).**
+- **When paths release — the stress threshold, loading rate, timed releases, avalanche size, and whether the weak-layer crack under a natural slab avalanche can start in shear — is in the [companion note](release_mechanism_note.md).**
 - **Remaining caveats:** five zones (no zone-level correlation reaches significance), modelled rather than measured loading, and saltation-only transport. A snow-on drone survey is the most valuable next step.
 
 ---
 
 ## 1. Motivation and framework
 
-Natural slab avalanches on the Seven Sisters paths threaten US-6 over Loveland Pass. All paths share the same storms and are controlled together, yet some release naturally far more often than others. The question is which terrain and loading conditions make a path release on its own.
+This research project asks whether shear-mode nucleation, as in laboratory frictional ruptures, is a feasible explanation for how natural dry slab avalanches start (see the [overview](../README.md)). The Seven Sisters paths above US-6 on Loveland Pass are the test case: all paths share the same storms and are controlled together, yet some release naturally far more often than others. This note asks which terrain and loading conditions make a path release on its own, as a test of the local-threshold picture.
 
 **Inspiration.** Gvirtzman, Kammer, Adda-Bedia & Fineberg (2025), *How frictional ruptures and earthquakes nucleate and evolve* (Nature 637, 369–374), show in laboratory friction experiments that rupture nucleation is governed by a **local stress threshold**: a slowly expanding patch starts wherever the local shear stress exceeds τ_thresh, and its time to dynamic rupture shortens as the excess stress grows (T ≈ α / (τ − τ_thresh)), so the nucleation rate scales with τ − τ_thresh. The paper does not discuss snow; the application to slabs is this project's analogy. *(An earlier version of this note mis-cited the paper as a snow-avalanche study; that is corrected here.)*
 
@@ -36,7 +38,7 @@ Load raises the margin only where tanθ > μ. Because sinθ cosθ is nearly flat
 
 ## 2. Site
 
-Seven Sisters is a set of avalanche paths on the north side of the ridge above US-6, west of the Loveland Pass summit (start zones ≈ 39.677° N, 105.891° W, 3,460–3,620 m). CDOT controls the paths with explosives (hand charges and Avalauncher); every mission includes all paths. Five start zones are analysed: Sisters #1, #2, #3, #4 and #6, which are all the active paths. There is no Sister #5 on the ground (the two CAIC records under that name are presumably misattributions), and Sister #7 is not an active path. Sisters #2–#4 start among spruce forest; Sisters #1 and #6 start in open alpine terrain (Figure 1).
+Seven Sisters is a set of avalanche paths on the north side of the ridge above US-6, on the east side of Loveland Pass (start zones ≈ 39.677° N, 105.891° W, 3,460–3,620 m). CDOT controls the paths with explosives (hand charges and Avalauncher); every mission includes all paths. Five start zones are analysed: Sisters #1, #2, #3, #4 and #6, which are all the active paths. There is no Sister #5 on the ground (the two CAIC records under that name are presumably misattributions), and Sister #7 is not an active path. Sisters #2–#4 start among spruce forest; Sisters #1 and #6 start in open alpine terrain (Figure 1).
 
 | Zone | Area (m²) | Natural HS/SS 2009–2026 | Slab on control days (2009–2021) |
 |---|---|---|---|
@@ -244,6 +246,7 @@ This is the zone-level counterpart of §5.4: Sister #2 is the path the W–NW wi
 - **Wind and transport model.** MicroMet is empirical; saltation only (suspension omitted); unlimited erodible snow; no wind-direction diversion in the transport direction; faint streak artefacts along the wind direction. The zone order is robust to model parameters; absolute amounts are not. The model may overstate SW exposure for the lower zones (Sister #2).
 - **Deposition not validated against snow.** The canopy mask (drone-derived) affects Sisters #2–#4.
 - **Thresholds.** μ = tan 30°, the 50–60° holding cap, the 4 m forest buffer, the P99 threshold and hotspot percentiles are assumptions; alternatives are reported where tested.
+- **DEM resolution.** Stress uses slope on the 2 m model grid. Recomputing it from the 5 cm drone surface at 0.5 and 1 m (and from 1 m lidar), averaged per 2 m cell, leaves the results unchanged: day AUC within 0.01, within-day AUC 0.70–0.75, per-path ρ 0.82–0.87, Sister #2 expected 1.7–2.0 days. Hotspots are ≈ 48° against ≈ 41° for other open start-zone cells at every resolution; finer grids add sub-metre rock steps that the slab bridges and the 50–60° cap removes, lowering mean start-zone stress by ≈ 10 % (`src/hotspot_slope_check.py`; `micromet_loading.py --slope-src dsm|dem --slope-res`).
 - **Weak-layer state is not modelled.** Loading explains which paths release and on which days, but most loaded days produce no natural ([companion note](release_mechanism_note.md)).
 
 ---

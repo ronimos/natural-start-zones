@@ -69,6 +69,42 @@ KAPPA, G, RHO_AIR = 0.4, 9.81, 0.85          # ρ_air at ~3600 m
 STATIONS = {'CALVP': (39.6747, -105.894)}    # CAIC stnList lat/lon
 
 
+def horn_slope(z: np.ndarray, res: float) -> np.ndarray:
+    """Horn (1981) slope in degrees; edge cells use edge-padded neighbours."""
+    zp = np.pad(z, 1, mode='edge')
+    a, b, c = zp[:-2, :-2], zp[:-2, 1:-1], zp[:-2, 2:]
+    d, f = zp[1:-1, :-2], zp[1:-1, 2:]
+    g, h, i = zp[2:, :-2], zp[2:, 1:-1], zp[2:, 2:]
+    dx = ((c + 2 * f + i) - (a + 2 * d + g)) / (8 * res)
+    dy = ((g + 2 * h + i) - (a + 2 * b + c)) / (8 * res)
+    return np.degrees(np.arctan(np.hypot(dx, dy)))
+
+
+def fine_slope_shape(path: Path, gt, win, fine_res: float, fn) -> np.ndarray:
+    """Mean of fn(slope°) over the fine_res sub-cells of each model cell.
+
+    `win` = (r0, r1, c0, c1), a window of the model grid (geotransform `gt`).
+    The load is uniform within a model cell, so the cell's stress per unit
+    load is the sub-cell average of fn.  The elevation surface is block-
+    averaged to fine_res; cells without data come back NaN.
+    """
+    r0, r1, c0, c1 = win
+    res = gt[1]
+    k = res / fine_res
+    if abs(k - round(k)) > 1e-6:
+        raise ValueError(f'--slope-res must divide the model resolution ({res} m)')
+    k = int(round(k))
+    x0, y1 = gt[0] + c0 * res, gt[3] + r0 * gt[5]
+    x1, y0 = gt[0] + c1 * res, gt[3] + r1 * gt[5]
+    z = gdal.Warp('', str(path), format='MEM', xRes=fine_res, yRes=fine_res,
+                  outputBounds=(x0 - fine_res, y0 - fine_res, x1 + fine_res, y1 + fine_res),
+                  resampleAlg='average', dstNodata=np.nan, overviewLevel='NONE'
+                  ).ReadAsArray().astype('f8')
+    s = fn(horn_slope(z, fine_res))[1:-1, 1:-1]
+    s = s.reshape(r1 - r0, k, c1 - c0, k)
+    return np.nanmean(s, axis=(1, 3)) if k > 1 else s[:, 0, :, 0]
+
+
 # ── 1. Terrain winds ─────────────────────────────────────────────────────────
 
 def curvature(z: np.ndarray, res: float, eta: float) -> np.ndarray:
@@ -422,6 +458,12 @@ def main():
     ap.add_argument('--tag', default='', help='suffix for output names (sensitivity runs)')
     ap.add_argument('--stress', default='margin', choices=['margin', 'normal', 'normal30', 'shear'],
                     help='stress per unit load: shear margin (default) or a variant for the shear-vs-normal test')
+    ap.add_argument('--slope-src', default='model', choices=['model', 'dsm', 'dem'],
+                    help="slope for the stress per unit load: the model grid's own (default), "
+                         "or the drone DSM / bare-earth DEM at --slope-res, averaged per model cell "
+                         "(wind and landing sites always use the model grid)")
+    ap.add_argument('--slope-res', type=float, default=1.0,
+                    help='sub-cell resolution (m) for --slope-src dsm|dem; must divide --res')
     ap.add_argument('--forest-buffer', type=float, default=4.0,
                     help='cells within this distance (m) of canopy carry no slab stress')
     ap.add_argument('--landing-mm', type=float, default=5.0,
@@ -558,7 +600,6 @@ def main():
     land.to_csv(FIGURES / f'{slug}_landing_sites.csv')
 
     # ── Daily load increments at zone cells ───────────────────────────────────
-    sl = np.radians(slope_deg)
     mu = np.tan(np.radians(a.mu_deg))
     # Cells within `forest_buffer` m of canopy carry no slab stress: trees
     # anchor the snowpack, and the transport model dumps the intercepted flux
@@ -570,12 +611,34 @@ def main():
     # only, on every slope; 'normal30' = cos²θ on slopes steeper than μ (same
     # cells as 'margin', without the shear weighting); 'shear' = sinθ·cosθ.
     # The variants test whether the shear term carries the skill.
-    steep_enough = np.tan(sl) > mu
-    per_load = {'margin': np.cos(sl) ** 2 * np.clip(np.tan(sl) - mu, 0, None),
-                'normal': np.cos(sl) ** 2,
-                'normal30': np.cos(sl) ** 2 * steep_enough,
-                'shear': np.sin(sl) * np.cos(sl)}[a.stress]
-    shape_full = per_load * np.clip((60 - slope_deg) / 10, 0, 1) * ~near_forest
+    def stress_shape(deg):
+        """Stress per unit load × the 50–60° holding cap, for slope in degrees."""
+        s = np.radians(deg)
+        per_load = {'margin': np.cos(s) ** 2 * np.clip(np.tan(s) - mu, 0, None),
+                    'normal': np.cos(s) ** 2,
+                    'normal30': np.cos(s) ** 2 * (np.tan(s) > mu),
+                    'shear': np.sin(s) * np.cos(s)}[a.stress]
+        return per_load * np.clip((60 - deg) / 10, 0, 1)
+
+    shape_full = stress_shape(slope_deg)
+    if a.slope_src != 'model':
+        # Slope-resolution sensitivity: recompute the stress shape from a finer
+        # surface over the start zones (plus a 3-cell margin); the load (snowfall
+        # + 2 m wind deposition) is unchanged.  The drone DSM includes canopy,
+        # but cells near forest carry no stress anyway.
+        rr, cc = np.nonzero(np.any(list(masks.values()), axis=0))
+        win = (max(rr.min() - 3, 0), min(rr.max() + 4, z.shape[0]),
+               max(cc.min() - 3, 0), min(cc.max() + 4, z.shape[1]))
+        surf = dsm if a.slope_src == 'dsm' else src
+        fine = fine_slope_shape(surf, gt, win, a.slope_res, stress_shape)
+        sub = shape_full[win[0]:win[1], win[2]:win[3]]
+        ok = np.isfinite(fine)
+        zm = np.any(list(masks.values()), axis=0)[win[0]:win[1], win[2]:win[3]]
+        print(f"stress shape from {a.slope_src} slope at {a.slope_res:g} m: "
+              f"{ok[zm].mean():.1%} of start-zone cells covered; "
+              f"zone mean {np.nanmean(fine[zm]):.3f} vs model {sub[zm].mean():.3f}")
+        sub[ok] = fine[ok]
+    shape_full = shape_full * ~near_forest
     shape_term = shape_full.ravel()[zc]
     zone_of = np.full(len(zc), '', dtype=object)
     for name, m in masks.items():

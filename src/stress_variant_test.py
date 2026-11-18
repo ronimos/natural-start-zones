@@ -1,8 +1,8 @@
 """
 stress_variant_test.py — does the shear term carry the skill?
 
-Natural slabs could start as slow shear failures (the stress margin
-g·SWE·cos²θ·(tanθ − μ) is what drives them) or by weak-layer collapse
+The weak-layer crack under a natural slab avalanche could start as a slow shear failure (the stress margin
+g·SWE·cos²θ·(tanθ − μ) is what drives it) or by weak-layer collapse
 (normal stress g·SWE·cos²θ is what matters).  On a single cell both scale
 with the same load, so the only information that separates them is how the
 load is weighted across slopes: the shear margin favours steep loaded cells,
@@ -32,6 +32,10 @@ Run first (≈ 7 min each, can run in parallel):
   python src/micromet_loading.py --site sisters --stress normal30 --tag _st_normal30
   python src/micromet_loading.py --site sisters --stress shear    --tag _st_shear
 Then:  python src/stress_variant_test.py --site sisters
+
+Other run sets can be compared with --variants name=tag,... (the first is the
+reference) and --out, e.g. the slope-resolution sensitivity:
+  python src/stress_variant_test.py --variants margin=,dsm2=_sl_dsm2,dsm1=_sl_dsm1,dsm05=_sl_dsm05,dem1=_sl_dem1 --out slope_res
 """
 from __future__ import annotations
 
@@ -73,21 +77,26 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[1])
     ap.add_argument('--site', default='sisters', choices=list(SITES))
     ap.add_argument('--n-boot', type=int, default=2000)
+    ap.add_argument('--variants', default=None,
+                    help='name=tag,... runs to compare; the first is the reference (default: the stress variants)')
+    ap.add_argument('--out', default='stress_variant', help='prefix for the output CSVs')
     a = ap.parse_args()
     slug = SITES[a.site]['name'].lower().replace(' ', '_')
     pd.set_option('display.width', 220)
+    variants = (dict(kv.split('=', 1) for kv in a.variants.split(',')) if a.variants else VARIANTS)
+    ref = next(iter(variants))
 
     zd, oe = {}, {}
-    for v, tag in VARIANTS.items():
+    for v, tag in variants.items():
         f = FIGURES / f'{slug}{tag}_zone_day_stress.csv'
         if not f.exists():
-            sys.exit(f'missing {f.name} — run micromet_loading.py --stress {v} --tag {tag}')
+            sys.exit(f'missing {f.name} — run micromet_loading.py with --tag {tag}')
         t = pd.read_csv(f, parse_dates=['day'])
         zd[v] = t
         oe[v] = pd.read_csv(FIGURES / f'{slug}{tag}_observed_vs_expected.csv')
     key = ['scenario', 'day', 'zone']
-    base = zd['margin'][key + ['natural']]
-    for v in VARIANTS:                                   # same rows in every run
+    base = zd[ref][key + ['natural']]
+    for v in variants:                                   # same rows in every run
         assert (zd[v][key].values == base[key].values).all(), v
     base = base.assign(season=base.day.dt.year + (base.day.dt.month >= 10))
 
@@ -96,31 +105,31 @@ def main():
     for sc, col in (('72h window', 'margin_p99'), ('72h window', 'margin_2nd'), ('24h window', 'margin_2nd')):
         m = (base.scenario == sc).values
         d0 = base[m].reset_index(drop=True)
-        cols = {v: zd[v].loc[m, col].values for v in VARIANTS}
+        cols = {v: zd[v].loc[m, col].values for v in variants}
         seasons = d0.season.unique(); idx_s = {s: np.flatnonzero(d0.season.values == s) for s in seasons}
-        wd = {v: within_by_day(d0.assign(x=cols[v]), 'x') for v in VARIANTS}
-        evdays = list(wd['margin'])
-        bs = {v: [] for v in VARIANTS}; bw = {v: [] for v in VARIANTS}
+        wd = {v: within_by_day(d0.assign(x=cols[v]), 'x') for v in variants}
+        evdays = list(wd[ref])
+        bs = {v: [] for v in variants}; bw = {v: [] for v in variants}
         for _ in range(a.n_boot):
             ii = np.concatenate([idx_s[s] for s in rng.choice(seasons, len(seasons))])
             y = d0.natural.values[ii]
-            for v in VARIANTS:
+            for v in variants:
                 bs[v].append(auc(cols[v][ii], y))
             dd = rng.choice(len(evdays), len(evdays))
-            for v in VARIANTS:
+            for v in variants:
                 bw[v].append(np.nanmean([wd[v][evdays[k]] for k in dd]))
-        for v in VARIANTS:
-            diff = np.array(bs[v]) - np.array(bs['margin'])
-            wdiff = np.array(bw[v]) - np.array(bw['margin'])
+        for v in variants:
+            diff = np.array(bs[v]) - np.array(bs[ref])
+            wdiff = np.array(bw[v]) - np.array(bw[ref])
             lo, hi = np.nanpercentile(bs[v], [2.5, 97.5])
             wl, wh = np.nanpercentile(bw[v], [2.5, 97.5])
             rows.append(dict(window=sc[:3], metric=col, variant=v,
                              AUC=round(auc(cols[v], d0.natural.values), 3), AUC_CI=f'{lo:.2f}–{hi:.2f}',
-                             dAUC_vs_margin=round(float(np.nanmean(diff)), 3) if v != 'margin' else np.nan,
-                             p_worse=round(float((diff >= 0).mean()), 3) if v != 'margin' else np.nan,
+                             dAUC_vs_margin=round(float(np.nanmean(diff)), 3) if v != ref else np.nan,
+                             p_worse=round(float((diff >= 0).mean()), 3) if v != ref else np.nan,
                              within=round(float(np.nanmean(list(wd[v].values()))), 3), within_CI=f'{wl:.2f}–{wh:.2f}',
-                             dwithin_vs_margin=round(float(np.nanmean(wdiff)), 3) if v != 'margin' else np.nan,
-                             p_within_worse=round(float((wdiff >= 0).mean()), 3) if v != 'margin' else np.nan))
+                             dwithin_vs_margin=round(float(np.nanmean(wdiff)), 3) if v != ref else np.nan,
+                             p_within_worse=round(float((wdiff >= 0).mean()), 3) if v != ref else np.nan))
     res = pd.DataFrame(rows)
     print("Day skill (AUC, season bootstrap) and path picking (within-day AUC, event-day bootstrap).")
     print("dAUC = variant − shear margin; p_worse = bootstrap share with variant ≥ margin "
@@ -129,7 +138,7 @@ def main():
 
     # ── 3. Zone pattern ──────────────────────────────────────────────────────
     zrows = []
-    for v in VARIANTS:
+    for v in variants:
         g = oe[v][(oe[v].threshold == 'P99') & (oe[v].basis == 'hotspot days')]
         o, e = g.observed.values.astype(float), g.expected.values
         dev = 2 * np.sum(np.where(o > 0, o * np.log(np.where(o > 0, o, 1) / e), 0) - (o - e))
@@ -137,7 +146,7 @@ def main():
                                         for z, x in zip(g.zone, e)},
                           rho=round(float(spearmanr(e, o)[0]), 2), deviance=round(float(dev), 1)))
     zr = pd.DataFrame(zrows)
-    obs = oe['margin'][(oe['margin'].threshold == 'P99') & (oe['margin'].basis == 'hotspot days')]
+    obs = oe[ref][(oe[ref].threshold == 'P99') & (oe[ref].basis == 'hotspot days')]
     print("\nExpected natural days per path (P99 hotspot days, scaled to the observed total); observed: "
           + ', '.join(f"{z.replace('_SZ', '').replace('Sister_', '#')} {o}" for z, o in zip(obs.zone, obs.observed)))
     print(zr.to_string(index=False))
@@ -147,8 +156,8 @@ def main():
     for sc, col in (('72h window', 'margin_p99'), ('72h window', 'margin_2nd'), ('24h window', 'margin_2nd')):
         m = (base.scenario == sc).values
         d0 = base[m].reset_index(drop=True)
-        for v in ('normal30', 'normal', 'shear'):
-            X = d0.assign(lm=np.log1p(zd['margin'].loc[m, col].values), lv=np.log1p(zd[v].loc[m, col].values))
+        for v in [v for v in variants if v != ref]:
+            X = d0.assign(lm=np.log1p(zd[ref].loc[m, col].values), lv=np.log1p(zd[v].loc[m, col].values))
             r = smf.logit('natural ~ lm + lv', X).fit(disp=0, cov_type='cluster', cov_kwds={'groups': X['season']})
             r1 = smf.logit('natural ~ lm', X).fit(disp=0)
             r2 = smf.logit('natural ~ lv', X).fit(disp=0)
@@ -162,9 +171,9 @@ def main():
           "single-predictor AICs:")
     print(hh.to_string(index=False))
 
-    res.to_csv(FIGURES / f'{slug}_stress_variant_skill.csv', index=False)
-    zr.to_csv(FIGURES / f'{slug}_stress_variant_zones.csv', index=False)
-    hh.to_csv(FIGURES / f'{slug}_stress_variant_head2head.csv', index=False)
+    res.to_csv(FIGURES / f'{slug}_{a.out}_skill.csv', index=False)
+    zr.to_csv(FIGURES / f'{slug}_{a.out}_zones.csv', index=False)
+    hh.to_csv(FIGURES / f'{slug}_{a.out}_head2head.csv', index=False)
 
 
 if __name__ == '__main__':

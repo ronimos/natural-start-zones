@@ -1,174 +1,156 @@
 # Natural Avalanche Start Zones
 
-Why do some avalanche paths release naturally far more often than their neighbours, when all of them share the same storms and are controlled together?  This project combines high-resolution terrain, modelled wind transport and station weather to answer that question for the **Seven Sisters** paths above US-6 on Loveland Pass, Colorado, and to locate where within each start zone a slab is most likely to start.
+### Can the weak-layer crack behind a natural dry slab avalanche start as a slow shear rupture? A test on the Seven Sisters paths, Loveland Pass, Colorado
 
-The write-up is in two research notes:
+> *About this document: written by Ron Simenhois with the help of Claude (Anthropic's AI assistant). Claude was also used to write much of the analysis code and to draft the research notes. The hypothesis, field knowledge and interpretation are the author's, and results were reviewed by the author.*
 
-- **[docs/terrain_analysis_report.md](docs/terrain_analysis_report.md)** — *which paths release naturally, and why*: data, terrain, the wind-loading and stress model, hotspots, nucleation potential, the storm-by-storm test and loading days by wind direction.
-- **[docs/release_mechanism_note.md](docs/release_mechanism_note.md)** — *when they release, and how a natural slab might start*: the stress threshold, avalanche size, loading rate, hour-by-hour stress before timed releases, and whether natural slabs start in shear rather than as an anticrack.
-
-This README covers what the code does and how to run it.
+This is a **research project**, not an operational forecasting tool. This page is the overview. The detail is in two research notes and a code guide (see [Documents](#documents)).
 
 ---
 
-## Approach in brief
+## The question
 
-The working hypothesis comes from Gvirtzman et al. (2025, *Nature*), a laboratory study of frictional ruptures: a rupture nucleates wherever the **local** shear stress exceeds a threshold, and the nucleation rate grows with the excess stress.  The paper is not about snow; applying it to slab avalanches is this project's analogy.  If it holds, what matters is how often, and by how much, small patches of a start zone exceed a weak-layer stress threshold — not the zone's average steepness.
+Skier-triggered slab avalanches are usually thought to start as an *anticrack*: a fast, local overload collapses the weak layer, and the collapse spreads. Natural slab avalanches are different. Nobody is on the slope, and the load builds over longer periods with snowfall and wind transport.
 
-1. **Terrain.** USGS 3DEP 1 m bare-earth lidar, resampled to 1.2 m (start-zone analysis) and 2 m (wind models).  Start zones are hand-digitised KML polygons.
-2. **Wind loading.** MicroMet-style terrain winds (Liston & Elder 2006) driven by the CALVP ridge station, with Pomeroy & Gray (1990) saltation and a downwind erosion/deposition march, run for every hour of the 2009–2026 record.  Forest (from a drone canopy surface) traps snow; cells within 4 m of canopy carry no slab stress.
-3. **Stress.** Load = SNOTEL snowfall (LBAC2) + modelled wind deposition; weak-layer stress margin = g·SWE·cos²θ·(tanθ − μ), μ = tan 30°.
-4. **Nucleation potential.** Per cell, the excess 72-h stress margin above a threshold, summed over each season.  Patches of high potential are the most likely nucleation sites.
-5. **Tests.** Observed vs expected natural-release days per path, a storm-by-storm test (does the model pick the days, and the path, that release?), and the stress threshold implied by the record.
+This project asks whether the crack in the weak layer under a natural dry slab avalanche can start in another way: **as a slow shear failure that nucleates at a local stress hotspot**, the way laboratory frictional ruptures and earthquakes do. The aim is to test whether this is a feasible explanation, not to rule out the anticrack picture. The idea comes from Gvirtzman, Kammer, Adda-Bedia & Fineberg (2025), [*How frictional ruptures and earthquakes nucleate and evolve*](https://doi.org/10.1038/s41586-024-08287-y) (*Nature* 637, 369–374). That paper is about friction experiments, not snow. Applying it to snow is this project's hypothesis.
 
-**Headline results** (see the notes for numbers and caveats): steepness alone does not separate the paths; wind landing sites do — Sister #2, the quiet path, has no W–NW landing area.  The stress model predicts natural-slab days (AUC 0.76) and which path releases on those days (0.74).  Days on which W–NW winds load a path's hotspot terrain put the paths in the same order as their natural counts; SW loading days do not.  The record implies a threshold of ≈ 30 Pa of added stress (≈ 14 mm SWE in 72 h on a 45° slope), with the release rate rising about 20-fold well above it.  The last 24 h of loading carry the timing signal (AUC 0.83), and every natural with a recorded time released while snowfall or wind transport was still loading the path — consistent with, but not proof of, natural slabs starting as slow shear failures.
+The work is about **how a natural slab avalanche starts: how the crack in the weak layer begins (nucleation)**, not how the crack propagates once it is running.
 
 ---
 
-## Data
+## The idea borrowed from earthquake physics
 
-| Data | Source | Location |
-|---|---|---|
-| Bare-earth DEM | USGS 3DEP 1 m, DRCOG 2020 lidar | `data/Sisters/` (`source_raster` in `SITES`) |
-| Canopy | Drone photogrammetry DSM minus 3DEP (2026) | `data/Sisters/260922_Sisters_Full_Ground-DSM.tiff` |
-| Imagery | USGS NAIP 0.6 m, 2019-09-22 | `data/Sisters/NAIP_sisters.tif` |
-| Start zones | Hand-digitised KML | `data/Sisters/Sister_?_SZ.kml`, `Sisters_SZs.kml` |
-| Avalanches | CAIC highway export 2009–2021 + CAIC coordinate export 2020–2026, merged | `data/avalanches/` |
-| Weather | CAIC database: CALVP (wind, temperature), LBAC2 SNOTEL (SWE) | `data/weather/sisters.csv` (fetched by `sql_util.py`) |
+In the laboratory experiments, a rupture does not start from the average stress on the interface. It starts where the **local** shear stress passes a threshold. There, a small patch begins to slip and grows slowly. Once the patch is large enough, it becomes a fast, running rupture. The more the local stress exceeds the threshold, the sooner that happens: the time to rupture is roughly T ≈ α / (τ − τ_thresh).
 
-Only **natural (N) hard and soft slabs (HS, SS)** are analysed.  Five start zones: Sisters #1, #2, #3, #4 and #6 — all the active paths (there is no Sister #5 on the ground, and #7 is inactive).
+Carried over to snow, it looks like this:
 
-Star Mountain (`star_mtn`) is configured for the terrain pipeline only; it has no weather or wind-loading analysis yet.  A US-550 site entry is kept, commented out, in `SITES`.
+![Proposed shear-nucleation sequence](docs/img/nucleation_schematic.svg)
 
----
+*Proposed start of a natural dry slab avalanche, in cross-section. Wind deposits snow on the steepest part of the slope, pushing the shear stress on a small patch of the weak layer above its threshold (1). The crack grows slowly while it is small and confined (2). Once it reaches the critical crack length, ordinary fracture mechanics take over, the crack runs and the slab releases (3).*
 
-## Setup
+Snow adds an ingredient that the friction experiments do not have: **sintering**. A weak layer heals while the crack grows, so the crack must grow faster than the layer heals. Two things may help it win:
 
-GDAL and PDAL need full native builds, so the environment comes from conda-forge via [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html):
-
-```bash
-micromamba create -p ./.conda -f environment.yml   # once
-source .envrc                                      # each new shell (automatic with direnv)
-```
-
-In VS Code, select `.conda/bin/python` as the interpreter.  `sql_util.py` needs access to the CAIC MySQL database (localhost).
+- **Continued loading** keeps raising the excess stress τ − τ_thresh, which speeds up growth. This fits the field rule that 30 cm of snow in one day is far worse than 10 cm a day for three days.
+- **Slip between the two faces of the crack.** Inside the slipping patch, the snow above the weak layer moves relative to the snow below it. That motion may stop or slow the bonds from re-forming across the crack, and as the patch edge advances it keeps meeting fresh, unsintered contacts.
 
 ---
 
-## Running the Seven Sisters analysis
+## What the hypothesis predicts
 
-In order (each step reads the previous steps' outputs from `figures/`):
+Suppose the weak-layer crack under a natural slab avalanche starts as described above: shear stress passes a local threshold at a hotspot, the crack grows slowly while loading outpaces healing, and it runs once it reaches critical length, sooner when the excess stress is larger. Then the record should show:
 
-```bash
-source .envrc
-python src/assign_avalanche_paths.py data/avalanches/caic-avalanche-records-2026-11-12.csv
-python src/merge_avalanche_records.py \
-    data/avalanches/CAIC_HWY_avalanches_2009-01-01_2021-05-04.csv \
-    figures/seven_sisters_new_records_assigned.csv \
-    data/avalanches/CAIC_HWY_avalanches_2009-2026_sisters_merged.csv
-python src/sql_util.py --site sisters --end 2026-06-01   # weather (slow: ~5 min)
-python src/pipeline.py --site sisters                    # DEM, zone clips, zone metrics
-python src/wind_exposure.py --site sisters               # Winstral Sx, upwind fetch
-python src/storm_analysis.py --site sisters              # weather before each natural
-python src/stress_hotspots.py --site sisters             # fetch-index stress hotspots
-python src/micromet_loading.py --site sisters            # wind loading, nucleation potential, storm test (~7 min)
-python src/event_stats.py --site sisters                 # bootstrap / permutation / period split
-python src/threshold_analysis.py --site sisters          # stress threshold, release rate, size
-python src/loading_days.py --site sisters                # loading days by wind direction vs natural days
-python src/loading_rate.py --site sisters                # 24/48/72-h loading windows; loading rate at fixed load
-python src/event_stress_timeline.py --site sisters       # hourly hotspot stress before timed releases (~1 min)
-```
+1. **Releases come from local hotspots.** Paths should differ by where load concentrates, not by their average steepness.
+2. **There is a stress threshold**, and releases become more frequent the further the stress exceeds it.
+3. **Recent loading matters more than old loading**, because old load has had time to sinter.
+4. **Releases happen while loading is still going on**, not after it stops.
+5. **Shear stress, not the weight of the snow pressing down (normal stress), decides where a natural avalanche releases.** This is the only prediction that separates shear initiation from collapse initiation. The other four would hold for any threshold-type failure.
+6. **A larger excess stress shortens the time to release.** This is the most direct test of the paper's law. It is not tested yet (see [next steps](#what-would-test-it-further)).
 
-`pipeline.py` runs before the wind model, so its text report includes the nucleation-potential summary only from the second run on (`python src/pipeline.py --site sisters --skip-process`).
+---
 
-MicroMet sensitivity runs: `--eta 15|60` (curvature length, m) or `--lf 50|200` (saturation length, m) with `--tag _eta15` etc. to keep outputs apart.  Stress variants for the shear-vs-normal test: `--stress normal|normal30|shear --tag _st_normal` etc., then `python src/stress_variant_test.py --site sisters`.  `--plot-only` redraws figures and re-exports the nucleation GeoTIFF/KML from the saved grids without rerunning the model.
+## The test case: Seven Sisters
 
-### Scripts
+The Seven Sisters are avalanche paths above US-6 on the east side of Loveland Pass. The Colorado Department of Transportation (CDOT) controls them with explosives, and every mission shoots all the paths. Five start zones are active. They face the same storms and are shot together, so their natural-avalanche counts can be compared directly. Yet those counts differ a lot:
 
-| Script | Does |
+| Path | Sister #1 | Sister #2 | Sister #3 | Sister #4 | Sister #6 |
+|---|---|---|---|---|---|
+| Natural slab avalanches, 2009–2026 | 10 | **1** | 12 | 4 | 9 |
+
+All five start zones are about equally steep. On slopes between roughly 37° and 45°, the shear stress produced by a given load is nearly the same, so steepness alone can't explain the differences. What can differ is **where the wind puts the snow**, and that makes these paths a good natural experiment for the hotspot idea.
+
+![Seven Sisters start zones](figures/seven_sisters_sz_slope_map.png)
+
+*The five start zones, coloured by slope, on aerial imagery. North is up; the slopes face north.*
+
+### How the test works
+
+1. **Terrain:** a 1 m lidar elevation model of the start zones, with forest mapped from a drone survey.
+2. **Wind loading:** a terrain-wind and snow-transport model, driven by the ridge-top weather station, run for every hour from 2009 to 2026. It shows where wind erodes snow and where it deposits it.
+3. **Stress:** for every 1.2 m cell and every day, new snowfall plus wind deposition is turned into the added shear stress on a weak layer.
+4. **Comparison with the record:** 36 natural slab avalanches from the Colorado Avalanche Information Center (CAIC), 26 of them with a recorded release time.
+
+The main test (72-h load, stress at the most stressed cells) was chosen before the results were seen. Some later changes were made after seeing results, such as redrawing one start zone; the notes say which and why.
+
+---
+
+## Results, prediction by prediction
+
+| # | Prediction | What the Seven Sisters record shows | Verdict |
+|---|---|---|---|
+| 1 | Releases come from local hotspots | Steepness does not track natural counts. Wind landing sites and stress hotspots do. **Sister #2, the quiet path, has no landing sites for W–NW winds and no hotspots.** Expected natural days per path (6.4 / 1.8 / 9.0 / 4.0 / 10.9) match those observed (8 / 1 / 12 / 3 / 8). | Consistent |
+| 2 | A threshold, with release rate rising above it | The record implies a threshold of **≈ 30 Pa of added stress**, about 14 mm of new snow-water in 72 h on a 45° slope. 29 of 32 natural days had a hotspot above it, and releases are about **20× more frequent** well above it. | Consistent |
+| 3 | Recent loading matters most | The **last 24 h** of loading predicts natural days better than the 72-h load. Once the last 24 h are known, the earlier 48 h add nothing. | Consistent |
+| 4 | Release during loading | All 26 timed releases came while wind transport or snowfall was still loading the path, mostly within hours. Stress was still rising in 18 of 26. All were cold (−4 to −19 °C), not warming events. | Consistent (anecdotal: no comparison set) |
+| 5 | Shear, not normal stress, decides where | Both stress measures predict *when* equally well. **Shear stress picks *which path* releases better** (74 % vs 66 % of comparisons), and it fits the per-path counts better. | Favours shear over normal load |
+
+**How well the model works overall.** Scoring every winter day, the 72-h stress model ranks a day with a natural slab avalanche above a day without one **76 % of the time**. On days with a natural, it ranks the path that released above the others 74 % of the time. Snowfall alone does nearly as well at the timing but cannot pick the path; the wind loading does that. Events from 2021–2026 score as well as those from 2009–2021.
+
+![Nucleation potential and observed vs expected natural days](figures/seven_sisters_nucleation_potential.png)
+
+*Left: where the model expects weak-layer cracks to nucleate (summed stress above threshold per season), with natural release points. Right: observed vs expected natural days per path.*
+
+![Hotspot stress before timed releases](figures/seven_sisters_event_stress_timeline.png)
+
+*Modelled hotspot stress in the 24 h before each of the 26 timed natural releases, aligned at the release time. Stress is still building at release in most cases.*
+
+---
+
+## What this does and does not show
+
+The question is whether shear-mode nucleation is a **feasible** explanation for how natural dry slab avalanches start. The project does not try to disprove the mixed-mode anticrack picture. The two may even work together: a crack could nucleate slowly in shear and then propagate with weak-layer collapse.
+
+**What it shows.** In this record, natural dry slab avalanches behave the way local-threshold shear nucleation predicts. They start in wind-loaded hotspots. They need a threshold stress and become more likely the further it is exceeded. They release during loading, driven by the last day's load. And shear stress picks the path better than normal stress does. Nothing in the record contradicts the shear picture, so it passes this first feasibility test.
+
+**What it does not show.** Predictions 1–4 would also hold for other threshold-type failures, including collapse, because on a given cell shear and normal stress rise with the same load. Prediction 5 is the one that favours shear, and only modestly. Even when a crack starts some other way, shear stress is what makes the slab slide, so a shear-weighted model would also be better at picking where avalanches *release*. The data therefore **support shear nucleation as feasible, without singling it out as the only mechanism.**
+
+**Main caveats:**
+- Only five paths, so no path-level correlation reaches conventional significance.
+- 36 natural avalanches, many with estimated dates.
+- Loading is modelled, not measured. The wind model covers snow bouncing along the surface (saltation) only, not snow carried higher in the air (suspension).
+- One snow station represents the whole site.
+- Weak-layer conditions are not in the model. Exceeding the threshold is close to necessary but far from sufficient: only 0.2–0.6 % of hotspot days produce a natural.
+- Naturals are mostly seen when control crews are out. The record is therefore tied to observer presence, and control can't be treated as simple removal of events.
+
+---
+
+## What would test it further
+
+- **Excess stress vs time to release** (prediction 6, untested so far): the paper's central relation. It needs more natural releases with accurate times, and stress computed up to the release hour.
+- **Separating initiation from sliding:** repeat the shear vs normal test on steeper terrain only, and at patch scale vs whole-slab scale.
+- **Field evidence:** compare the crown and bed-surface geometry of natural avalanches with skier-triggered ones. Seismic or acoustic monitoring could detect slow precursors in a start zone.
+- **Measured loading:** a snow-on drone survey after W–NW and SW storms.
+- **Weak-layer information:** a snowpack indicator from observations or a snowpack model, to explain why most hotspot days do not release.
+- **CAIC avalanche occurrence records:** fuller records, including control missions after 2021, to model when observers are out.
+
+---
+
+## Documents
+
+| Document | Read it for |
 |---|---|
-| `pipeline.py` | Site config (`SITES`); LAZ or raster → DEM, terrain attributes, start-zone clips; per-zone terrain metrics and correlations with natural counts; text report |
-| `assign_avalanche_paths.py` | Match CAIC records that have coordinates but no path name to paths, by tracing each start zone downhill |
-| `merge_avalanche_records.py` | Append the matched records to the named highway export (duplicates kept from the highway export) |
-| `sql_util.py` | Fetch hourly station data from the CAIC database |
-| `wind_exposure.py` | Winstral shelter index and upwind source area per wind direction |
-| `storm_analysis.py` | Wind and snowfall in the 72 h before each natural |
-| `stress_hotspots.py` | Stress margin and hotspot patches from fetch-index loading |
-| `micromet_loading.py` | MicroMet winds + saltation transport; landing sites; zone-day stress; nucleation potential; storm-by-storm test |
-| `event_stats.py` | Exact permutation p-values (zone level), cluster bootstrap and date-shift tests (storm level) |
-| `threshold_analysis.py` | Stress threshold implied by the record; release rate vs excess stress; avalanche size |
-| `loading_days.py` | Days per season each wind direction loads each path's hotspot terrain, against natural days |
-| `loading_rate.py` | Whether the last 24 h of loading, or its concentration, predicts naturals beyond the 72-h load |
-| `stress_variant_test.py` | Shear margin vs normal stress vs pure shear as the stress per unit load: day skill, path picking, per-path pattern (needs the `--stress` runs of `micromet_loading.py`) |
-| `event_stress_timeline.py` | Hour-by-hour hotspot stress (snowfall + MicroMet wind deposition) from 24 h before each natural with a release time, plus station weather around release |
-| `terrain_util.py`, `avl_data.py` | DEM I/O and terrain attributes; avalanche CSV loading |
+| **This page** | The question, the hypothesis and the results in brief |
+| [docs/terrain_analysis_report.md](docs/terrain_analysis_report.md) | **Which paths release and why:** site, data, the wind-loading and stress model, landing sites, hotspots, expected vs observed counts, the storm-by-storm test, loading days by wind direction |
+| [docs/release_mechanism_note.md](docs/release_mechanism_note.md) | **When natural avalanches release and how the weak-layer crack might start:** the shear-vs-anticrack foreword, the stress threshold, avalanche size, loading rate, hour-by-hour stress before timed releases, and the shear vs normal stress test |
+| [docs/code_guide.md](docs/code_guide.md) | Data sources, environment setup, run order, scripts and outputs |
 
-### Main outputs (`figures/`, prefix `seven_sisters_`)
-
-| File | Content |
+| Topic on this page | Where the detail is |
 |---|---|
-| `sz_slope_map.png` | Slope inside the start zones on NAIP |
-| `loading_patterns.png`, `loading_closeups.png` | Modelled wind accumulation per season, by sector |
-| `nucleation_potential.png` | Nucleation-potential map with release points; observed vs expected natural days |
-| `nucleation_potential.tif` | The same map as a GeoTIFF (band 1: Pa·day per season; band 2: days per season above threshold) |
-| `nucleation.kml` | High-potential patches (≥ P95 of start-zone cells, ≥ 2 cells) as polygons, for Google Earth |
-| `stress_hotspots.png` | Fetch-index stress hotspots |
-| `threshold_analysis.png` | Skill vs stress threshold; hotspot days vs natural days per path |
-| `loading_days.png` | Loading days per season by wind direction and path, with natural days |
-| `event_stress_timeline.png`, `event_stress_panels.png` | Hotspot stress from 24 h before each timed natural, aligned at release and per storm |
-| `report.txt` | Zone terrain metrics, correlations and nucleation-potential summary |
-| `*.csv` | Tables behind every result in the report |
-
-`figures/` is git-ignored; files the report uses are committed with `git add -f`.
-
----
-
-## Terrain pipeline options
-
-```bash
-python src/pipeline.py --site sisters                    # process + analyse
-python src/pipeline.py --site sisters --skip-process     # analysis only
-python src/pipeline.py --site sisters --skip-analyze     # processing only
-python src/pipeline.py --site sisters --force-from sz    # re-clip all start zones
-python src/pipeline.py --site sisters --force-from dem   # DEM onward
-python src/pipeline.py --site sisters --force            # everything
-```
-
-Processing steps are skipped when their output is newer than all of its inputs, so editing a start-zone KML re-clips just that zone.  Missing inputs are reported before anything runs.
-
-A site takes either LAZ tiles (merged, SMRF ground-filtered and gridded) or a pre-made elevation raster via `source_raster`, block-averaged or resampled to `dem_resolution`.  The raster must be **bare earth** — a surface model that includes trees biases slope, aspect and curvature.
-
-### Adding a site
-
-Add an entry to `SITES` in `src/pipeline.py` (every key is documented inline).  The terrain pipeline needs a DEM source, start-zone KMLs, an avalanche CSV and a `sz_avi_path_map` from DEM stems to CAIC path names.  The wind-loading scripts also need `source_raster`, `weather_stations` and a weather CSV from `sql_util.py`; `micromet_loading.py` currently has the CALVP station location hard-coded.
-
----
-
-## Project structure
-
-```
-data/
-  Sisters/       3DEP DEM, drone DSM, NAIP, start-zone KMLs, GCPs
-  Star_mtn/      Star Mountain LiDAR, DEMs, KMLs
-  550/           US-550 corridor LiDAR, DEMs, KMLs
-  avalanches/    CAIC exports and the merged Sisters record
-  weather/       Hourly station data (from sql_util.py)
-  masks/         Manual snow masks (earlier exploratory work)
-docs/            Research notes (terrain_analysis_report.md, release_mechanism_note.md)
-figures/         Outputs: figures, tables, KML, GeoTIFF
-sources/         Reference papers
-src/             Analysis scripts (above)
-unused/          Earlier exploratory scripts and notebooks
-```
+| Hotspots, landing sites, Sister #2 | Terrain report §5.4–5.6 |
+| Storm-by-storm skill | Terrain report §5.7 |
+| Stress threshold and release rate | Release note §3.1 |
+| Last 24 h of loading | Release note §3.3 |
+| Releases during loading | Release note §3.4 |
+| Shear vs normal stress | Release note foreword and §3.5 |
+| Limitations and next steps | Terrain report §6–7, release note §4–5 |
 
 ---
 
 ## Key references
 
 - Gvirtzman, S., Kammer, D. S., Adda-Bedia, M. & Fineberg, J. (2025). How frictional ruptures and earthquakes nucleate and evolve. *Nature* 637, 369–374. https://doi.org/10.1038/s41586-024-08287-y
+- Heierli, J., Gumbsch, P. & Zaiser, M. (2008). Anticrack nucleation as triggering mechanism for snow slab avalanches. *Science* 321, 240–243.
 - Liston, G. E. & Elder, K. (2006). A meteorological distribution system for high-resolution terrestrial modeling (MicroMet). *Journal of Hydrometeorology* 7, 217–234.
 - Pomeroy, J. W. & Gray, D. M. (1990). Saltation of snow. *Water Resources Research* 26, 1583–1594.
-- Li, L. & Pomeroy, J. W. (1997). Estimates of threshold wind speeds for snow transport using meteorological data. *Journal of Applied Meteorology* 36, 205–213.
-- Winstral, A., Elder, K. & Davis, R. E. (2002). Spatial snow modeling of wind-redistributed snow using terrain-based parameters. *Journal of Hydrometeorology* 3, 524–538.
-- Pingel, T. J., Clarke, K. C. & McBride, W. A. (2013). An improved simple morphological filter for the terrain classification of airborne LIDAR data. *ISPRS Journal of Photogrammetry and Remote Sensing* 77, 21–30.
 - Colorado Avalanche Information Center (CAIC) highway observer database and avalanche records.
+
+The full reference lists are in the research notes and the [code guide](docs/code_guide.md#key-references).

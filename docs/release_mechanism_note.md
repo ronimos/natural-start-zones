@@ -1,13 +1,15 @@
 # Natural Slab Release on the Seven Sisters: Threshold, Loading Rate and the Shear Question
-### When paths release naturally, and how a natural slab might start — internal research note (November 2026)
+### When paths release naturally, and how the weak-layer crack behind a natural slab avalanche might start — internal research note (November 2026)
+
+> *About this document: written by Ron Simenhois with the help of Claude (Anthropic's AI assistant), which was also used to write much of the analysis code. The hypothesis, field knowledge and interpretation are the author's, and results were reviewed by the author. A plain-language overview of the project is in the [README](../README.md).*
 
 This is the second of two notes. The [companion note](terrain_analysis_report.md) covers which paths release and why: data, terrain, the wind-loading and stress model, and the storm-by-storm test. This note uses that model to ask **when** the paths release and what that says about **how** a natural slab starts.
 
 ---
 
-## Foreword — do natural slabs start in shear?
+## Foreword — can the weak-layer crack under a natural slab avalanche start in shear?
 
-Skier-triggered slabs are thought to start as a mixed-mode *anticrack*: a local, fast overload collapses the weak layer and the collapse propagates (Heierli et al. 2008; Gaume et al. 2018). The question behind this note is whether natural slabs can start differently — as a **slow shear failure** under storm loading, in the way laboratory frictional ruptures nucleate (Gvirtzman et al. 2025).
+Skier-triggered slabs are thought to start as a mixed-mode *anticrack*: a local, fast overload collapses the weak layer and the collapse propagates (Heierli et al. 2008; Gaume et al. 2018). The question behind this note is whether the weak-layer crack under a natural slab avalanche can start differently — as a **slow shear failure** under storm loading, in the way laboratory frictional ruptures nucleate (Gvirtzman et al. 2025). The aim is to test whether this is a feasible explanation, not to rule out the anticrack picture; the two may combine, with slow shear nucleation followed by collapse during propagation.
 
 **The proposed sequence.**
 1. Where local shear stress passes a weak-layer threshold τ_thresh, a patch starts to fail and grows slowly. The paper puts the time to fast rupture at T ≈ α / (τ − τ_thresh), so it shortens as the excess stress grows.
@@ -173,7 +175,7 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 - **The per-path pattern does too.** Normal stress over-predicts Sister #2 (3.4–3.6 vs 1 observed) and Sister #1, and under-predicts Sister #6; ρ falls from 0.82 to 0.56 and the Poisson deviance rises from 2.8 to 4.2–4.6.
 - **Head to head.** The two predictors correlate at r = 0.99 across zone-days. With both in a logistic model of the 72-h zone P99, the shear margin keeps a positive coefficient (p < 0.001) and normal stress takes a negative one (p ≤ 0.001): what carries the signal is the *difference* between them — load on steeper cells. For the hotspot cell and for the 24-h window the two can't be separated (p > 0.3).
 
-**Reading.** The data favour shear stress as what decides **where** a natural slab releases; they say nothing about **when** beyond the load itself. Even restricting normal stress to slopes > 30° — the slopes where a slab can slide — leaves it worse, so the result is not just "slabs need steep ground". This is what shear-driven nucleation predicts. It is not proof of it: once a weak layer fails by collapse, shear stress still drives the slab to slide, so a steeper-weighted predictor would also favour collapse-started slabs that only release where the slope can carry them. The differences are modest (bootstrap p 0.02–0.06 for path picking, on 32 natural days), and four variants and several metrics were compared.
+**Reading.** The data favour shear stress as what decides **where** a natural slab releases; they say nothing about **when** beyond the load itself. Even restricting normal stress to slopes > 30° — the slopes where a slab can slide — leaves it worse, so the result is not just "slabs need steep ground". This is what shear-driven nucleation predicts. It is not proof of it: once a weak layer fails by collapse, shear stress still drives the slab to slide, so a steeper-weighted predictor would also favour avalanches whose weak-layer crack started by collapse but that only release where the slope can carry the slab. The differences are modest (bootstrap p 0.02–0.06 for path picking, on 32 natural days), and four variants and several metrics were compared.
 
 ---
 
