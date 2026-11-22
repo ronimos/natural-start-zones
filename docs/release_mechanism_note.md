@@ -41,6 +41,7 @@ Skier-triggered slabs are thought to start as a mixed-mode *anticrack*: a local,
 - **The last 24 hours of loading carry the timing signal.** Stress from the release day's load predicts natural days better (AUC 0.83; 0.86 with known-date events) than the 72-h load (0.76), and once it is known the earlier 48 h add nothing. At equal 72-h stress, loading concentrated in one day looks ≈ 3× worse than spread loading, but that is not significant (p = 0.2).
 - **Timed releases happen during loading.** For the 26 naturals with a recorded release time, modelled hotspot stress rose from a median of 16 Pa at −12 h to 35 Pa at release, still rising in 18 of 26. Wind transport or snowfall was going on before every release (§3.4, anecdotal).
 - **Shear stress, not normal stress, picks the path.** Replacing the shear margin with normal stress leaves day prediction unchanged (AUC ≈ 0.75) but worsens path picking (within-day AUC 0.74 → 0.66) and the per-path pattern (ρ 0.82 → 0.56). Consistent with shear-driven nucleation, not proof of it (§3.5).
+- **The results survive treating the record as positive-unlabelled.** A day without a recorded natural is not a confirmed day without one, and naturals are seen mostly when observers are out. The threshold and day skill would disappear only if naturals on unloaded days were recorded about 10× less often than on loaded days. Naturals that reached the road, the class that is almost always found, show the relation *more* strongly (AUC 0.78, none below 30 Pa). Path picking, including the shear vs normal test, compares paths on the same day and is largely immune (§3.6).
 - **Larger naturals follow higher hotspot stress, weakly.** Median hotspot stress rises from 39 Pa (D1) to 69 Pa (D1.5) and 93 Pa (D2); ρ = 0.32 with D size (p = 0.07), 0.43 (p = 0.015) without one wind-loaded D2.5 outlier.
 
 ---
@@ -179,12 +180,52 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 
 ---
 
+### 3.6 The record as positive-unlabelled data
+
+**The problem.** A zone-day with no recorded natural is *unlabelled*, not a confirmed day without one: a natural may have released unseen. Every model in this project therefore estimates the probability of a **recorded** natural, P(natural | load) × P(recorded | natural, conditions). If the recording probability were constant, this would cost little. The unseen naturals hidden among the "negatives" pull AUCs down, but naturals are a few per thousand zone-days, so even if half went unseen the AUCs would move by < 0.01. Rate ratios and the threshold estimate would be unbiased; absolute rates, such as the 0.2–0.6 % of hotspot days that release (§3.1), would be lower bounds. The real risk is that recording depends on conditions that also raise the predictor: observers are out after storms (§3.1).
+
+**What is seen.** While the pass is open, naturals that reach US-6 are almost always found, because the debris has to be cleared. Naturals that stop mid-path are seen only when someone looks. The record agrees: in 2009–2021 (the terminus is not recorded after that), 8 of the 9 road-reaching natural zone-days have a known date, against 3 of the 5 that stopped mid- or top-path. None of the three naturals below 30 Pa reached the road: two stopped mid-path and one has no terminus recorded.
+
+**Tests** (`src/pu_analysis.py`):
+1. *Tipping point.* Suppose naturals in a low-detection class of zone-days are recorded with relative probability r. Then each recorded natural there stands for 1/r naturals (inverse-propensity weighting), and every result is recomputed for r from 1 down to 0.05. Two classes are used: zone-days below the threshold (hotspot stress < 30 Pa), and quiet days (72-h new snow < 5 mm SWE, when crews are not out).
+2. *Subsets where unlabelled ≈ negative.* (a) Only road-reaching naturals count as positives. Zone-days with other naturals, or with no terminus, are dropped (2009–2021). (b) Observer days: a control day or the day after (2009–2021). (c) Only known-date naturals.
+
+| Low-detection class, r | Day AUC, 72-h P99 (95 % CI) | Day AUC, 24-h hotspot (CI) | Within-day AUC | Rate ≥ 80 Pa ÷ < 30 Pa | Best threshold |
+|---|---|---|---|---|---|
+| none (r = 1) | 0.76 (0.69–0.82) | 0.83 (0.74–0.89) | 0.75 | 20× | 30 Pa |
+| below 30 Pa, r = 0.5 | 0.72 (0.64–0.81) | 0.80 (0.72–0.88) | 0.74 | 10× | 26 Pa |
+| below 30 Pa, r = 0.2 | 0.65 (0.56–0.80) | 0.74 (0.67–0.87) | 0.73 | 3.9× | 26 Pa |
+| below 30 Pa, r = 0.1 | 0.57 (0.49–0.81) | 0.68 (0.62–0.87) | 0.71 | 2.0× | 14 Pa |
+| below 30 Pa, r = 0.05 | 0.49 (0.41–0.80) | 0.62 (0.57–0.86) | 0.70 | 1.0× | 14 Pa |
+| quiet days, r = 0.2 | 0.64 (0.56–0.77) | 0.74 (0.64–0.86) | 0.79 | 5.2× | 26 Pa |
+| quiet days, r = 0.1 | 0.60 (0.52–0.76) | 0.72 (0.61–0.85) | 0.80 | 3.3× | 26 Pa |
+| quiet days, r = 0.05 | 0.58 (0.48–0.73) | 0.70 (0.56–0.84) | 0.81 | 2.4× | 26 Pa |
+
+| Subset (2009–2021 unless noted) | Zone-days | Naturals | Day AUC, 72-h P99 (CI) | Day AUC, 24-h hotspot | Rate ≥ 80 ÷ < 30 Pa | Best threshold | Within-day, shear margin / normal stress |
+|---|---|---|---|---|---|---|---|
+| All naturals | 10,795 | 15 | 0.70 (0.62–0.81) | 0.78 | 11× | 32 Pa | 0.78 / 0.70 |
+| Road-reaching naturals only | 10,789 | 9 | 0.78 (0.71–0.85) | 0.92 | none below 30 Pa | 37 Pa | 0.72 / 0.64 |
+| Mid- or top-path naturals only | 10,785 | 5 | 0.58 (0.48–0.76) | 0.64 | none above 80 Pa | 14 Pa | 0.85 / 0.80 |
+| Observer days | 1,575 | 10 | 0.46 (0.35–0.62) | 0.68 | 1.1× | 84 Pa | 0.75 / 0.68 |
+| Observer days, pre-empted paths and 2019-11-30 removed | 659 | 6 | 0.59 (0.51–0.69) | 0.81 | none below 30 Pa | 43 Pa | 0.78 / 0.33 |
+| Known-date naturals only, 2009–2026 | 16,119 | 26 | 0.77 (0.70–0.84) | 0.86 | 18× | 34 Pa | 0.73 / 0.64 |
+
+**Findings.**
+- **The threshold and rate pattern survive unless detection on unloaded days is about 10× lower.** With the below-threshold class, the best threshold stays at 26–30 Pa down to r = 0.2. The rate ratio stays ≥ 2 down to r = 0.1, and the 72-h day AUC's lower bound reaches 0.5 near r = 0.1. With the quiet-day class, the threshold (26–30 Pa) and a rate ratio ≥ 2.4 survive every r tested. Eight of the 11 quiet-day naturals followed wind loading with little new snow and sit above 30 Pa anyway. The 24-h day AUC (lower bound ≥ 0.56) and path picking (≥ 0.70) survive every r in both classes.
+- **The best-labelled naturals show the relation most strongly.** Road-reaching naturals give a day AUC of 0.78 (0.92 for the 24-h stress), the clearest threshold (Peirce skill 0.58 vs 0.39 for all naturals) and none in 5,396 zone-days below 30 Pa. If the threshold were made by naturals going unseen on quiet days, the class that is almost always found would show it weakest. One caveat: reaching the road takes a larger avalanche, and larger naturals follow higher stress (§3.2), so this comparison mixes detection with size. The five mid-path naturals show little timing skill (AUC 0.58, two with estimated dates), but they pick the path well (0.85).
+- **Observer days are not a clean subset, because control pre-empts naturals.** On a control day or the day after, observers are present. But on 58 % of those zone-days, explosives had released a slab on the same path that day or the day before (64 % at ≥ 80 Pa). Those zone-days are naturals pre-empted by control, not negatives, and they are removed preferentially at high stress. One cycle also dominates the 10 naturals: on 2019-11-30, Sisters #1–#3 released naturally around 10:00 during a closure, before control at 12:45. Two of them (Sisters #1 and #2) came at 15–26 Pa, and they are two of the record's three naturals below 30 Pa. With the pre-empted paths and that day removed, the subset gives AUC 0.59 (24-h: 0.81), but on 6 naturals, all on storm days with a narrow stress range. So on a controlled path, unlabelled zone-days mix three kinds: true negatives, unseen naturals and pre-empted naturals. Pre-emption removes high-stress positives, so in the full record it works *against* the model, the opposite of detection bias.
+- **The shear vs normal test holds in every subset.** The shear margin picks the released path better than normal stress on road-reaching naturals (0.72 vs 0.64), known-date naturals (0.73 vs 0.64), mid-path naturals (0.85 vs 0.80) and observer days (0.75 vs 0.68). Path picking compares paths on the same day, so a day-level observer effect cancels. It would be biased only if paths differ in how visible they are from the road.
+
+**Reading.** Unrecorded naturals do change what the model is: it predicts *recorded* naturals, its absolute rates are lower bounds, and calibrated probabilities would need a detection model (§5, item 4). They do not change the conclusions. The results most exposed to observer bias are the threshold, the rate trend and day skill (predictions 2–3). They hold unless detection on unloaded days is roughly an order of magnitude lower than on loaded days, and the naturals that are almost always found show them more clearly. Path picking, and with it the one test that favours shear over normal stress (prediction 5), is largely immune.
+
+---
+
 ## 4. Limitations
 
 - **Same model, same caveats.** Loading comes from the wind model and stress model of the [companion note](terrain_analysis_report.md), with its limitations: modelled, not measured, loading; saltation only; one snow station; SNOTEL SWE in 2.5 mm steps.
 - **The threshold** is an increment from 72-h loading, assumes one value for all zones and days, and has a wide interval (§3.1).
 - **Weak-layer state is not modelled.** This is the most likely reason exceeding the stress threshold rarely produces a natural (§3.1).
-- **Observation timing.** Two-thirds of 2009–2021 naturals were logged on a control day or the day after; naturals are seen when observers are out, mostly during and just after storms. Many dates are estimated, and only 26 records have a release time.
+- **Observation timing.** Two-thirds of 2009–2021 naturals were logged on a control day or the day after; naturals are seen when observers are out, mostly during and just after storms. The record is positive-unlabelled: days without a recorded natural are not confirmed negatives, so the models predict *recorded* naturals and absolute rates are lower bounds. The main results survive unless naturals on unloaded days are recorded about 10× less often (§3.6). Many dates are estimated, and only 26 records have a release time.
 - **Daily vs hourly.** The 24/48/72-h windows are calendar days and include load after the release (§3.4). Release times are converted as MST, so March–May times may be an hour off.
 - **Shear vs collapse.** On a given cell shear and normal stress scale with the same load, so timing can't separate them; only the slope weighting can (§3.5). That test favours shear but can't separate shear-driven initiation from shear-driven sliding after a collapse.
 
@@ -195,7 +236,7 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 1. **Excess stress vs time to release**: slow shear nucleation predicts that a larger excess stress shortens the delay between the start of loading and release. Rebuild the release-day window to end at the release time, and collect more releases with accurate times.
 2. **Separate initiation from sliding**: the stress-variant test (§3.5) can't tell shear-driven initiation from shear-driven sliding after a collapse. Repeat it with the slope gate raised (e.g. normal stress only on slopes > 35°) and with patch-scale stress (hotspots at the critical-crack-length scale vs whole-slab driving stress), to see which scale carries the shear signal.
 3. **Weak-layer information**: add a snowpack indicator (e.g. persistent weak layer present, from CAIC observations or a snowpack model such as SNOWPACK driven by CALVP/LBAC2) to the threshold analysis — the step most likely to turn "threshold exceeded" into "release likely".
-4. **Observation timing**: two-thirds of naturals were logged on a control day or the day after, so the record is tied to when crews are out. A CDOT mission log (including missions without results, and after 2021) would let control be modelled properly — as both a slab-removal and an observation process — instead of as simple censoring (§3.1).
+4. **Observation timing**: two-thirds of naturals were logged on a control day or the day after, so the record is tied to when crews are out. A CDOT mission log (including missions without results, and after 2021) would let control be modelled properly — as both a slab-removal and an observation process — instead of as simple censoring (§3.1). With it, the record can be fitted as positive-unlabelled data with an explicit detection model, as in ecological occupancy models (MacKenzie et al. 2002): latent release × probability of being recorded, which depends on observer effort, road status and terminus. That would turn the model's output from "recorded natural" into a calibrated release probability (§3.6).
 5. **Field observation**: bed-surface and crown geometry of naturals vs skier-triggered slabs; seismic or acoustic monitoring for slow precursors in a start zone such as Sister #1's west wall.
 
 ---
@@ -212,6 +253,7 @@ for v in normal normal30 shear; do                                # stress varia
     python src/micromet_loading.py --site sisters --stress $v --tag _st_$v
 done
 python src/stress_variant_test.py --site sisters                  # shear vs normal stress (§3.5)
+python src/pu_analysis.py --site sisters                          # positive-unlabelled checks (§3.6)
 ```
 
 ## References
@@ -220,4 +262,6 @@ python src/stress_variant_test.py --site sisters                  # shear vs nor
 - Gaume, J., Gast, T., Teran, J., van Herwijnen, A. & Jiang, C. (2018). Dynamic anticrack propagation in snow. *Nature Communications* 9, 3047.
 - Gvirtzman, S., Kammer, D. S., Adda-Bedia, M. & Fineberg, J. (2025). How frictional ruptures and earthquakes nucleate and evolve. *Nature* 637, 369–374. https://doi.org/10.1038/s41586-024-08287-y
 - Heierli, J., Gumbsch, P. & Zaiser, M. (2008). Anticrack nucleation as triggering mechanism for snow slab avalanches. *Science* 321, 240–243.
+- Elkan, C. & Noto, K. (2008). Learning classifiers from only positive and unlabeled data. *Proceedings of the 14th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 213–220.
+- MacKenzie, D. I., Nichols, J. D., Lachman, G. B., Droege, S., Royle, J. A. & Langtimm, C. A. (2002). Estimating site occupancy rates when detection probabilities are less than one. *Ecology* 83, 2248–2255.
 - Trottet, B., Simenhois, R., Bobillier, G., Bergfeld, B., van Herwijnen, A., Jiang, C. & Gaume, J. (2022). Transition from sub-Rayleigh anticrack to supershear crack propagation in snow avalanches. *Nature Physics* 18, 1094–1098.

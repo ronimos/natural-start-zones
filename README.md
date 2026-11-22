@@ -110,6 +110,7 @@ The question is whether shear-mode nucleation is a **feasible** explanation for 
 - One snow station represents the whole site.
 - Weak-layer conditions are not in the model. Exceeding the threshold is close to necessary but far from sufficient: only 0.2–0.6 % of hotspot days produce a natural.
 - Naturals are mostly seen when control crews are out. The record is therefore tied to observer presence, and control can't be treated as simple removal of events.
+- A day with no recorded natural isn't proof that none happened. In machine-learning terms the record is *positive-unlabelled*, so the model predicts *recorded* naturals. Testing for this shows that the threshold and timing results would disappear only if naturals on quiet, unloaded days were recorded about 10 times less often than after storms. Naturals that reached the road, which are almost always found, show the pattern more clearly. Path picking, and with it the shear vs normal test, compares paths on the same day, so it is largely unaffected ([release note §3.6](docs/release_mechanism_note.md)).
 
 ---
 
