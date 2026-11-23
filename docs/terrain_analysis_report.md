@@ -16,7 +16,7 @@ This is the first of two notes. It covers **which paths release naturally and wh
 - **The 2021–2026 events score as well as the development period** (AUC 0.82). Two model changes — a redrawn Sister #6 start zone and a forest-edge correction — were made after those events were available, though not tuned on them; before the changes the 2021–2026 AUC was already 0.81.
 - **W–NW loading of hotspot terrain tracks the paths' natural counts.** Days per season on which W–NW winds add ≥ 10 Pa to a hotspot patch rank the five paths exactly as their natural days (ρ = 0.97, exact p = 0.033, the minimum attainable); SW loading days do not (ρ ≈ 0.7). Sister #2 gets no W–NW loading days at all.
 - **When paths release — the stress threshold, loading rate, timed releases, avalanche size, and whether the weak-layer crack under a natural slab avalanche can start in shear — is in the [companion note](release_mechanism_note.md).**
-- **Remaining caveats:** five zones (no zone-level correlation reaches significance), modelled rather than measured loading, and saltation-only transport. A snow-on drone survey is the most valuable next step.
+- **Remaining caveats:** five zones (no zone-level correlation reaches significance), modelled rather than measured loading, and saltation-only transport. The avalanche record is positive-unlabelled (a day without a recorded natural is not a confirmed negative), so the model predicts *recorded* naturals; the storm-test skill survives unless naturals on unloaded days are recorded about 10× less often (§6; [companion note](release_mechanism_note.md) §3.6). A snow-on drone survey is the most valuable next step.
 
 ---
 
@@ -206,11 +206,13 @@ Every observed count lies within its expected value's Poisson range. This was no
 | 72-h wind accumulation only | 32 | 0.58 (0.44–0.72) | 0.63 | 0.62 (0.033) |
 | Stress on wind-loaded cells only | 32 | 0.73 (0.64–0.82) | 0.002 | 0.70 (0.001) |
 | Since control, 5-d settling (to 2021) | 15 | 0.69 (0.58–0.82) | 0.015 | 0.70 (0.018) |
+| Road-reaching naturals only, 2009–2021 | 9 | 0.78 (0.71–0.85) | — | 0.72 (—) |
 
 *Sensitivity runs: primary AUC 0.75–0.77, within-day 0.72–0.74.*
 
 - **Natural days are predictable from the 72-h stress margin, and so is the path.** Snowfall alone identifies natural days nearly as well but cannot pick the path; adding terrain and wind loading picks the released path on 74 % of comparisons.
 - **The 2021–2026 events score as well as 2009–2021.** They were not used to fit any parameter, but two model changes (the redrawn Sister #6 polygon and the forest-edge rule) were made after they were in hand. Before those changes, the 2021–2026 AUC was 0.81 (within-day 0.62), so the timing skill does not depend on them; the improvement in path picking does.
+- **The best-recorded naturals score highest.** A day without a recorded natural is unlabelled, not a confirmed negative. Naturals that reached US-6 are almost always found, so for them a day without a record is close to a true negative; they give AUC 0.78 against 0.70 for all 2009–2021 naturals. This argues against the skill being an artefact of naturals being seen mainly after storms, though reaching the road also takes a larger avalanche, and larger naturals follow higher stress ([companion note](release_mechanism_note.md) §3.6).
 - **Recent loading matters.** Load accumulated since the last control mission without settling does worse; with 5-day settling it is comparable. Natural releases follow loading from the last few days, consistent with older load gaining strength. The [companion note](release_mechanism_note.md) takes this further: the last 24 h of loading carry the timing signal.
 ### 5.8 Loading days by wind direction
 
@@ -247,7 +249,7 @@ This is the zone-level counterpart of §5.4: Sister #2 is the path the W–NW wi
 - **Deposition not validated against snow.** The canopy mask (drone-derived) affects Sisters #2–#4.
 - **Thresholds.** μ = tan 30°, the 50–60° holding cap, the 4 m forest buffer, the P99 threshold and hotspot percentiles are assumptions; alternatives are reported where tested.
 - **DEM resolution.** Stress uses slope on the 2 m model grid. Recomputing it from the 5 cm drone surface at 0.5 and 1 m (and from 1 m lidar), averaged per 2 m cell, leaves the results unchanged: day AUC within 0.01, within-day AUC 0.70–0.75, per-path ρ 0.82–0.87, Sister #2 expected 1.7–2.0 days. Hotspots are ≈ 48° against ≈ 41° for other open start-zone cells at every resolution; finer grids add sub-metre rock steps that the slab bridges and the 50–60° cap removes, lowering mean start-zone stress by ≈ 10 % (`src/hotspot_slope_check.py`; `micromet_loading.py --slope-src dsm|dem --slope-res`).
-- **Weak-layer state is not modelled.** Loading explains which paths release and on which days, but most loaded days produce no natural ([companion note](release_mechanism_note.md)).
+- **Weak-layer state is not modelled.** Loading explains which paths release and on which days, but most loaded days produce no recorded natural ([companion note](release_mechanism_note.md)).
 
 ---
 
