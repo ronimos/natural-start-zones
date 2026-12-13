@@ -6,6 +6,14 @@
 
 This is a **research project**, not an operational forecasting tool. This page is the overview. The detail is in two research notes and a code guide (see [Documents](#documents)).
 
+## In brief
+
+- **The question.** Skier-triggered slab avalanches are usually thought to start by weak-layer collapse (an *anticrack*). Could the weak-layer crack under a *natural* dry slab avalanche instead start as a slow shear failure at a local stress hotspot, the way laboratory frictional ruptures and earthquakes start (Gvirtzman et al. 2025)?
+- **The test.** On the five active Seven Sisters paths above US-6, a wind-loading and stress model was run for every day from 2009 to 2026. Its output was compared with 36 recorded natural slab avalanches.
+- **What fits.** Naturals come from wind-loaded hotspots, not from the steepest zones. The quiet path, Sister #2, gets no W–NW wind deposition. Releases are rare at low added load and about 20× more frequent at the highest. The last 24 h of loading carry the timing signal. All timed releases came during cold storms while loading was still going on. Shear stress picks which path releases better than normal stress (the weight of the snow pressing down) does.
+- **What it doesn't show.** Most of these patterns would also follow from collapse-driven release. Only the shear vs normal stress test favours shear, and only modestly. The model sees only the stress *added* by recent loading, not the existing stress on the weak layer or its strength, so it can't give a threshold value. Hour-by-hour modelled stress doesn't separate the path that released from the others in the same storm. The excess-stress vs time-to-release law, the paper's central relation, is not tested yet.
+- **Bottom line.** Shear nucleation is a **feasible** explanation for how natural dry slab avalanches start in this record. The record doesn't show it is the only one.
+
 ---
 
 ## The question
@@ -40,7 +48,7 @@ Snow adds an ingredient that the friction experiments do not have: **sintering**
 Suppose the weak-layer crack under a natural slab avalanche starts as described above: shear stress passes a local threshold at a hotspot, the crack grows slowly while loading outpaces healing, and it runs once it reaches critical length, sooner when the excess stress is larger. Then the record should show:
 
 1. **Releases come from local hotspots.** Paths should differ by where load concentrates, not by their average steepness.
-2. **There is a stress threshold**, and releases become more frequent the further the stress exceeds it.
+2. **Releases are rare at low load and become more frequent as the load grows.** The model gives only the stress *added* by recent loading. It doesn't know the stress already on the weak layer or the layer's strength, so it can't measure the threshold itself. What it can test is the shape: few releases at small added load, and a rate that keeps rising with it.
 3. **Recent loading matters more than old loading**, because old load has had time to sinter.
 4. **Releases happen while loading is still going on**, not after it stops.
 5. **Shear stress, not the weight of the snow pressing down (normal stress), decides where a natural avalanche releases.** This is the only prediction that separates shear initiation from collapse initiation. The other four would hold for any threshold-type failure.
@@ -78,9 +86,9 @@ The main test (72-h load, stress at the most stressed cells) was chosen before t
 | # | Prediction | What the Seven Sisters record shows | Verdict |
 |---|---|---|---|
 | 1 | Releases come from local hotspots | Steepness does not track natural counts. Wind landing sites and stress hotspots do. **Sister #2, the quiet path, has no landing sites for W–NW winds and no hotspots.** Expected natural days per path (6.4 / 1.8 / 9.0 / 4.0 / 10.9) match those observed (8 / 1 / 12 / 3 / 8). | Consistent |
-| 2 | A threshold, with release rate rising above it | The record implies a threshold of **≈ 30 Pa of added stress**, about 14 mm of new snow-water in 72 h on a 45° slope. 29 of 32 natural days had a hotspot above it, and releases are about **20× more frequent** well above it. Naturals that reached the road, which are almost always found, show the threshold most clearly (none below 30 Pa). | Consistent |
+| 2 | Rare at low load, rising with it | Releases are about **20× more frequent** on the most heavily loaded zone-days (top 11 %) than on the least loaded half, and the odds rise by about 20 % per 10 Pa of added stress. Only 3 of 32 natural days came from the least loaded half. The record gives **no usable threshold value**: added stress on natural days spreads widely (68 ± 34 Pa) and overlaps with other days (37 ± 33 Pa). The best cut-off is anywhere between about 25 and 70 Pa, and even if it were sharper, it would be an increment on top of an unknown existing stress and strength. Naturals that reached the road, which are almost always found, show the rising rate most clearly. | Consistent (the shape, not a threshold value) |
 | 3 | Recent loading matters most | The **last 24 h** of loading predicts natural days better than the 72-h load. Once the last 24 h are known, the earlier 48 h add nothing. | Consistent |
-| 4 | Release during loading | All 26 timed releases came while wind transport or snowfall was still loading the path, mostly within hours. Stress was still rising in 18 of 26. All were cold (−4 to −19 °C), not warming events. | Consistent (anecdotal: no comparison set) |
+| 4 | Release during loading | All 26 timed releases came while wind transport or snowfall was still loading the path, mostly within hours, and none after loading had stopped. All were cold (−4 to −19 °C), not warming events. The hour-by-hour modelled stress adds little: paths in the same storms that did not release built up stress the same way. | Consistent (anecdotal; describes the storms more than the release) |
 | 5 | Shear, not normal stress, decides where | Both stress measures predict *when* equally well. **Shear stress picks *which path* releases better** (74 % vs 66 % of comparisons), and it fits the per-path counts better. | Favours shear over normal load |
 
 **How well the model works overall.** Scoring every winter day, the 72-h stress model ranks a day with a natural slab avalanche above a day without one **76 % of the time**. On days with a natural, it ranks the path that released above the others 74 % of the time. Snowfall alone does nearly as well at the timing but cannot pick the path; the wind loading does that. Events from 2021–2026 score as well as those from 2009–2021. Because a day with no recorded natural may still have had an unseen one, these scores are for *recorded* naturals; the results hold unless naturals on quiet, unloaded days are recorded about 10 times less often than after storms (see caveats).
@@ -89,17 +97,13 @@ The main test (72-h load, stress at the most stressed cells) was chosen before t
 
 *Left: where the model expects weak-layer cracks to nucleate (summed stress above threshold per season), with natural release points. Right: observed vs expected natural days per path.*
 
-![Hotspot stress before timed releases](figures/seven_sisters_event_stress_timeline.png)
-
-*Modelled hotspot stress in the 24 h before each of the 26 timed natural releases, aligned at the release time. Stress is still building at release in most cases.*
-
 ---
 
 ## What this does and does not show
 
 The question is whether shear-mode nucleation is a **feasible** explanation for how natural dry slab avalanches start. The project does not try to disprove the mixed-mode anticrack picture. The two may even work together: a crack could nucleate slowly in shear and then propagate with weak-layer collapse.
 
-**What it shows.** In this record, natural dry slab avalanches behave the way local-threshold shear nucleation predicts. They start in wind-loaded hotspots. They need a threshold stress and become more likely the further it is exceeded. They release during loading, driven by the last day's load. And shear stress picks the path better than normal stress does. Nothing in the record contradicts the shear picture, so it passes this first feasibility test.
+**What it shows.** In this record, natural dry slab avalanches behave the way local-threshold shear nucleation predicts. They start in wind-loaded hotspots. They are rare at low added load and become more likely as the load grows. They release during loading, driven by the last day's load. And shear stress picks the path better than normal stress does. Nothing in the record contradicts the shear picture, so it passes this first feasibility test.
 
 **What it does not show.** Predictions 1–4 would also hold for other threshold-type failures, including collapse, because on a given cell shear and normal stress rise with the same load. Prediction 5 is the one that favours shear, and only modestly. Even when a crack starts some other way, shear stress is what makes the slab slide, so a shear-weighted model would also be better at picking where avalanches *release*. The data therefore **support shear nucleation as feasible, without singling it out as the only mechanism.**
 
@@ -108,9 +112,9 @@ The question is whether shear-mode nucleation is a **feasible** explanation for 
 - 36 natural avalanches, many with estimated dates.
 - Loading is modelled, not measured. The wind model covers snow bouncing along the surface (saltation) only, not snow carried higher in the air (suspension).
 - One snow station represents the whole site.
-- Weak-layer conditions are not in the model. Exceeding the threshold is close to necessary but far from sufficient: only 0.2–0.6 % of hotspot days produce a recorded natural (a lower bound, since some naturals go unseen).
+- The model gives only the stress *added* by recent loading. The existing slab already puts roughly 0.5–2 kPa of shear on the weak layer, and neither that nor the layer's strength is known. So the added stress can rank days and paths, but the record can't fix a threshold in pascals. Weak-layer conditions are not in the model. Heavy loading is close to necessary but far from sufficient: on a typical path, half of all winter days carry as much added stress as most natural days do, and only 0.2–0.6 % of those days produce a recorded natural (a lower bound, since some naturals go unseen).
 - Naturals are mostly seen when control crews are out. The record is therefore tied to observer presence, and control can't be treated as simple removal of events.
-- A day with no recorded natural isn't proof that none happened. In machine-learning terms the record is *positive-unlabelled*, so the model predicts *recorded* naturals. Testing for this shows that the threshold and timing results would disappear only if naturals on quiet, unloaded days were recorded about 10 times less often than after storms. Naturals that reached the road, which are almost always found, show the pattern more clearly. Path picking, and with it the shear vs normal test, compares paths on the same day, so it is largely unaffected ([release note §3.6](docs/release_mechanism_note.md)).
+- A day with no recorded natural isn't proof that none happened. In machine-learning terms the record is *positive-unlabelled*, so the model predicts *recorded* naturals. Testing for this shows that the rising rate and timing results would disappear only if naturals on quiet, unloaded days were recorded about 10 times less often than after storms. Naturals that reached the road, which are almost always found, show the pattern more clearly. Path picking, and with it the shear vs normal test, compares paths on the same day, so it is largely unaffected ([release note §3.6](docs/release_mechanism_note.md)).
 
 ---
 
@@ -131,14 +135,14 @@ The question is whether shear-mode nucleation is a **feasible** explanation for 
 |---|---|
 | **This page** | The question, the hypothesis and the results in brief |
 | [docs/terrain_analysis_report.md](docs/terrain_analysis_report.md) | **Which paths release and why:** site, data, the wind-loading and stress model, landing sites, hotspots, expected vs observed counts, the storm-by-storm test, loading days by wind direction |
-| [docs/release_mechanism_note.md](docs/release_mechanism_note.md) | **When natural avalanches release and how the weak-layer crack might start:** the shear-vs-anticrack foreword, the stress threshold, avalanche size, loading rate, hour-by-hour stress before timed releases, the shear vs normal stress test, and the check for unrecorded naturals (positive-unlabelled record) |
+| [docs/release_mechanism_note.md](docs/release_mechanism_note.md) | **When natural avalanches release and how the weak-layer crack might start:** the shear-vs-anticrack foreword, release rate vs added stress, avalanche size, loading rate, hour-by-hour stress before timed releases, the shear vs normal stress test, and the check for unrecorded naturals (positive-unlabelled record) |
 | [docs/code_guide.md](docs/code_guide.md) | Data sources, environment setup, run order, scripts and outputs |
 
 | Topic on this page | Where the detail is |
 |---|---|
 | Hotspots, landing sites, Sister #2 | Terrain report §5.4–5.6 |
 | Storm-by-storm skill | Terrain report §5.7 |
-| Stress threshold and release rate | Release note §3.1 |
+| Release rate vs added stress | Release note §3.1 |
 | Last 24 h of loading | Release note §3.3 |
 | Releases during loading | Release note §3.4 |
 | Shear vs normal stress | Release note foreword and §3.5 |

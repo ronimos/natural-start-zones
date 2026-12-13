@@ -17,9 +17,9 @@ Skier-triggered slabs are thought to start as a mixed-mode *anticrack*: a local,
 3. Sintering competes with growth. A weak layer heals while the patch grows, so release needs loading to outpace healing. Rapid loading raises τ − τ_thresh quickly and shortens T. A patch whose edges keep moving also meets fresh, unsintered contacts. Both favour release during fast loading, consistent with the field rule that 30 cm in one day is far worse than 10 cm a day for three days.
 
 **What the Sisters data show — consistent with this picture:**
-- Natural releases have a stress threshold (≈ 30 Pa of added shear-stress margin), and the release rate rises with the excess above it (§3.1).
+- Natural releases are rare at low added stress, and the release rate keeps rising as the added stress grows (§3.1). The record does not give a usable threshold value. The model gives only the stress added by recent loading, not the total stress on the weak layer or its strength, and the added stress on natural days is widely spread.
 - The last 24 h of loading carry the timing signal; older load adds nothing (§3.3). This fits older load having strengthened by sintering.
-- In all 26 releases with a recorded time, loading was still going on, by snowfall or wind transport, mostly within hours of release. In 18 of 26 the modelled hotspot stress was still rising (§3.4). None released after loading had clearly stopped.
+- In all 26 releases with a recorded time, loading was still going on, by snowfall or wind transport, mostly within hours of release. None released after loading had clearly stopped (§3.4). Paths in the same storms that did not release show the same hourly stress build-up, so this describes the storms rather than what set off the release.
 - They were cold, dry storm releases (−4 to −19 °C), not warming events.
 - These results hold when days without a recorded natural are treated as unlabelled rather than as confirmed negatives (§3.6).
 
@@ -38,11 +38,11 @@ Skier-triggered slabs are thought to start as a mixed-mode *anticrack*: a local,
 
 ## Summary
 
-- **The record implies a stress threshold, and the release rate grows with the excess above it — the paper's pattern.** The threshold that best separates natural days is ≈ 30 Pa of added stress margin from 72-h loading (95 % CI 26–67 Pa; ≈ 14 mm SWE of new load on a 45° slope). 29 of 32 naturals occurred on a day their path had a hotspot above it, and per-path hotspot days rank like natural counts (ρ = 0.82). Naturals are ~20× more frequent at > 80 Pa than below 30 Pa (+20 % odds per 10 Pa). Exceeding the threshold is close to necessary but far from sufficient (only 0.2–0.6 % of hotspot days have a recorded release, a lower bound since some naturals go unseen; §3.6) — weak-layer state, not in the model, is the likely missing factor.
+- **The release rate rises with added stress, but the record gives no usable threshold value.** Naturals are ~20× more frequent on the most heavily loaded 11 % of zone-days (hotspot stress ≥ 80 Pa) than on the least loaded half (< 30 Pa), and the odds rise by about 20 % per 10 Pa. Only 3 of 32 natural days fall in the least loaded half. Per-path counts of heavily loaded days rank like natural counts (ρ = 0.82 at any cut from 15 to 140 Pa). The added stress on natural days is wide (68 ± 34 Pa, P10–P90 32–112 Pa) and overlaps the other days (37 ± 33 Pa), and the best-separating cut-off sits anywhere on a flat skill plateau from ~25 to 70 Pa. The number is also only an increment, on top of an existing slab stress of roughly 0.5–2 kPa and an unknown strength. So it isn't the paper's τ_thresh and doesn't carry over to other snowpacks. Heavy loading is close to necessary but far from sufficient (0.2–0.6 % of heavily loaded zone-days have a recorded release, a lower bound since some naturals go unseen; §3.6). Weak-layer state, which is not in the model, is the likely missing factor.
 - **The last 24 hours of loading carry the timing signal.** Stress from the release day's load predicts natural days better (AUC 0.83; 0.86 with known-date events) than the 72-h load (0.76), and once it is known the earlier 48 h add nothing. At equal 72-h stress, loading concentrated in one day looks ≈ 3× worse than spread loading, but that is not significant (p = 0.2).
-- **Timed releases happen during loading.** For the 26 naturals with a recorded release time, modelled hotspot stress rose from a median of 16 Pa at −12 h to 35 Pa at release, still rising in 18 of 26. Wind transport or snowfall was going on before every release (§3.4, anecdotal).
+- **Timed releases happen during loading, but the hourly stress adds little.** Wind transport or snowfall was going on before all 26 timed releases. The modelled hotspot stress on released paths builds up the same way as on the paths in the same storms that did not release (still rising at release in 69 % vs 70 %), and loading rate picks the path no better than the stress level (§3.4, anecdotal).
 - **Shear stress, not normal stress, picks the path.** Replacing the shear margin with normal stress leaves day prediction unchanged (AUC ≈ 0.75) but worsens path picking (within-day AUC 0.74 → 0.66) and the per-path pattern (ρ 0.82 → 0.56). Consistent with shear-driven nucleation, not proof of it (§3.5).
-- **The results survive treating the record as positive-unlabelled.** A day without a recorded natural is not a confirmed day without one, and naturals are seen mostly when observers are out. The threshold and day skill would disappear only if naturals on unloaded days were recorded about 10× less often than on loaded days. Naturals that reached the road, the class that is almost always found, show the relation *more* strongly (AUC 0.78, none below 30 Pa). Path picking, including the shear vs normal test, compares paths on the same day and is largely immune (§3.6).
+- **The results survive treating the record as positive-unlabelled.** A day without a recorded natural is not a confirmed day without one, and naturals are seen mostly when observers are out. The rising rate and day skill would disappear only if naturals on lightly loaded days were recorded about 10× less often than on loaded days. Naturals that reached the road, the class that is almost always found, show the relation *more* strongly (AUC 0.78, none in the least loaded half of zone-days). Path picking, including the shear vs normal test, compares paths on the same day and is largely immune (§3.6).
 - **Larger naturals follow higher hotspot stress, weakly.** Median hotspot stress rises from 39 Pa (D1) to 69 Pa (D1.5) and 93 Pa (D2); ρ = 0.32 with D size (p = 0.07), 0.43 (p = 0.015) without one wind-loaded D2.5 outlier.
 
 ---
@@ -53,13 +53,15 @@ Skier-triggered slabs are thought to start as a mixed-mode *anticrack*: a local,
 
 **Stress margin.** As in the [companion note](terrain_analysis_report.md), the weak-layer stress margin is g·SWE·cos²θ·(tanθ − μ), μ = tan 30°, with load = station snowfall + MicroMet wind deposition and cells near forest excluded. A cell's stress is the margin *added* by recent loading. The **hotspot stress** of a path is its 2nd-highest cell — a patch of ≥ 2 cells, about critical-crack-length scale.
 
+**What the added stress can and cannot measure.** In the paper, τ_thresh is the local stress at which a given interface starts to fail, so it is compared with the *total* local stress. The model here sees only the increment from the last 24–72 h of loading. The stress already on the weak layer is much larger: a 0.5–1.5 m slab of 200–300 kg/m³ on a 38–45° slope puts about 0.5–2 kPa of shear on it, so a 30–70 Pa increment is a few percent. That existing stress, and the weak layer's strength, change from path to path and from season to season, and neither is known. The added stress can therefore rank days and paths against each other: more loading means a release is more likely. But a fitted cut-off in pascals has no fixed relation to τ_thresh and can't carry over to another snowpack. The tests below use the added stress as a ranking variable and look at the *shape* of the release rate against it, not at a threshold value.
+
 ---
 
 ## 2. Methods
 
-### 2.1 Stress threshold and avalanche size
+### 2.1 Release rate vs added stress, and avalanche size
 
-A zone has a **hotspot day** at threshold t when its 2nd-highest cell stress margin (72-h load) exceeds t — a patch of ≥ 2 cells, about critical-crack-length scale. Scanning t from 5 to 400 Pa gives the hit rate H = P(hotspot | natural day), the false-alarm rate F = P(hotspot | other days) and the Peirce skill H − F; the threshold maximising it is the record's estimate of τ_thresh, with a season-block bootstrap CI. The stress is the margin *added* by the last 72 h of loading, so the threshold is an increment, not the weak layer's total strength; it is also expressed as the equivalent new SWE on a 45° slope, t / (g·cos²θ·(tanθ − μ)). Release rates are tabulated by hotspot-stress bin, with a logistic trend. Avalanche size (destructive D and relative R) is compared with the release day's hotspot stress, area above the P95 stress threshold, new snow and wind deposition (Spearman, permutation p).
+A zone has a **hotspot day** at threshold t when its 2nd-highest cell stress margin (72-h load) exceeds t — a patch of ≥ 2 cells, about critical-crack-length scale. Scanning t from 5 to 400 Pa gives the hit rate H = P(hotspot | natural day), the false-alarm rate F = P(hotspot | other days) and the Peirce skill H − F; the threshold maximising it, with a season-block bootstrap CI, shows how sharp any cut-off is. It is not an estimate of τ_thresh: the stress is the margin *added* by the last 72 h of loading, an increment on an unknown existing stress (§1). It is also expressed as the equivalent new SWE on a 45° slope, t / (g·cos²θ·(tanθ − μ)). Release rates are tabulated by hotspot-stress bin, with a logistic trend. Avalanche size (destructive D and relative R) is compared with the release day's hotspot stress, area above the P95 stress threshold, new snow and wind deposition (Spearman, permutation p).
 
 ### 2.2 Loading windows
 
@@ -67,17 +69,27 @@ Field experience says rapid loading is far worse than the same load spread over 
 
 ### 2.3 Hour-by-hour stress before timed releases
 
-26 Sisters natural slabs have a recorded release time, in 21 storms. 9 records are flagged in the CAIC highway export (3 known, 6 estimated). 17 come from the 2020–2026 export, which gives times but leaves the flag empty; many are to the minute and look observed. One estimated-date record at 12:00 AM is a placeholder and was dropped. For each event, the model was rerun hour by hour from 24 h before release to 6 h after (`src/event_stress_timeline.py`). Load is station snowfall (LBAC2, 3-h median) plus MicroMet wind deposition, with the same winds, thresholds and transport as the [companion note](terrain_analysis_report.md) (§4.3). The stress is the 2nd-highest cell in each start zone, as in §2.1. The CALVP and LBAC2 station records around each release were checked as well.
+26 Sisters natural slabs have a recorded release time, in 21 storms. 9 records are flagged in the CAIC highway export (3 known, 6 estimated). 17 come from the 2020–2026 export, which gives times but leaves the flag empty; many are to the minute and look observed. One estimated-date record at 12:00 AM is a placeholder and was dropped. For each event, the model was rerun hour by hour from 24 h before release to 6 h after (`src/event_stress_timeline.py`). Load is station snowfall (LBAC2, 3-h median) plus MicroMet wind deposition, with the same winds, thresholds and transport as the [companion note](terrain_analysis_report.md) (§4.3). The stress is the 2nd-highest cell in each start zone, as in §2.1. The CALVP and LBAC2 station records around each release were checked as well. Released paths are compared with the paths in the same storms that did not release, over the same hours (`src/event_rate_compare.py`).
 
 ---
 
 ## 3. Results
 
-### 3.1 What stress threshold does the record imply?
+### 3.1 How does the release rate depend on added stress?
 
-The model's working threshold (pooled P99 of start-zone stress) is 76 Pa, ≈ 37 mm SWE of new load in 72 h on a 45° slope. Scanning thresholds, the one that best separates natural days is **≈ 30 Pa (95 % CI 26–67 Pa), ≈ 14 mm SWE in 72 h on a 45° slope (12–32 mm)**: hit rate 0.91, false-alarm rate 0.50, Peirce skill 0.41. The skill curve is broad and flat between ~25 and 70 Pa, hence the wide interval.
+**Natural days carry more added stress, but the spread is wide.** Hotspot stress (72-h loading) on the 32 natural zone-days is 68 ± 34 Pa (median 70, P10–P90 32–112 Pa). On the other 16,093 zone-days it is 37 ± 33 Pa (median 29, P10–P90 2–83 Pa). The two distributions overlap heavily, so a mean or a single cut-off says little about any one day.
 
-| Path | Hotspot days / season (> 30 Pa) | Natural days | Naturals on a hotspot day |
+**No sharp threshold.** Scanning cut-offs, Peirce skill peaks at ≈ 30 Pa (hit rate 0.91, false-alarm rate 0.50, skill 0.41). But the skill curve is flat from ~25 to 70 Pa (bootstrap 95 % CI of the peak 26–67 Pa), and at 30 Pa a path is "above" it on about half of all winter days. As argued in §1, even a sharper cut-off would be an increment on an unknown existing stress and strength, not τ_thresh. The 30 Pa value is used below only as a bin edge: below it lie the least loaded half of zone-days.
+
+| Hotspot stress (72-h added) | Share of zone-days | Zone-days | Naturals | per 1,000 zone-days (95 % CI) |
+|---|---|---|---|---|
+| < 30 Pa (least loaded half) | 51 % | 8,184 | 3 | 0.4 (0.1–1.1) |
+| 30–80 Pa | 38 % | 6,144 | 16 | 2.6 (1.5–4.2) |
+| ≥ 80 Pa (most loaded) | 11 % | 1,797 | 13 | 7.2 (3.9–12.3) |
+
+**The release rate rises with added stress.** Naturals are rare on the least loaded half of zone-days, and about 20 times more frequent on the most loaded 11 %. A logistic trend gives +20 % odds of a natural per additional 10 Pa (95 % CI 12–28 %; zone-days treated as independent, so the interval is optimistic). Finer bins tell the same story with more noise (30–45 Pa: 3.4, 45–60 Pa: 1.6, 60–80 Pa: 2.5 per 1,000). This is the shape the local-threshold picture of Gvirtzman et al. (2025) predicts, with releases rare at low stress and a rate growing with the excess. It is also what any failure model would predict where more load means more failures, so it is a consistency check, not a discriminating test.
+
+| Path | Zone-days / season with hotspot stress > 30 Pa | Natural days | Naturals on such a day |
 |---|---|---|---|
 | Sister #6 | 133 | 8 | 8 of 8 |
 | Sister #3 | 122 | 12 | 11 of 12 |
@@ -85,28 +97,16 @@ The model's working threshold (pooled P99 of start-zone stress) is 76 Pa, ≈ 37
 | Sister #4 | 79 | 3 | 3 of 3 |
 | Sister #2 | 50 | 1 | 0 of 1 |
 
-- **Exceeding the threshold is close to necessary**: 29 of 32 naturals occurred on a day their path had a hotspot above it, and hotspot days per path rank like the natural counts (ρ = 0.82 for any threshold from 15 to 140 Pa).
-- **It is far from sufficient**: at 30 Pa a path has a hotspot on about half of all winter days, and only 0.2–0.6 % of hotspot days produce a recorded natural. Because some naturals go unseen, this is a lower bound (§3.6).
+- **Paths rank the same at any cut-off.** Per-path counts of heavily loaded days rank like the natural counts (ρ = 0.82 for any cut from 15 to 140 Pa). The 30 Pa column is one example; the ranking, not the value, is the result.
+- **Heavy loading is close to necessary but far from sufficient.** 29 of 32 naturals came on a day their path was in the upper half of added stress. Only 0.2–0.6 % of such days produce a recorded natural. Because some naturals go unseen, this is a lower bound (§3.6).
 
-| Hotspot stress | Zone-days | Naturals | per 1,000 zone-days (95 % CI) |
-|---|---|---|---|
-| < 15 Pa | 4,889 | 2 | 0.4 (0.05–1.5) |
-| 15–30 Pa | 3,295 | 1 | 0.3 (0.01–1.7) |
-| 30–45 Pa | 2,661 | 9 | 3.4 (1.6–6.4) |
-| 45–60 Pa | 1,896 | 3 | 1.6 (0.3–4.6) |
-| 60–80 Pa | 1,587 | 4 | 2.5 (0.7–6.5) |
-| 80–110 Pa | 1,203 | 9 | 7.5 (3.4–14.2) |
-| > 110 Pa | 594 | 4 | 6.7 (1.8–17.2) |
-
-**The release rate shows the pattern of Gvirtzman et al. (2025): an onset at a threshold, then a rate that grows with the excess stress.** Naturals are rare below 30 Pa and about 20 times more frequent above 80 Pa; a logistic trend gives +20 % odds of a natural per additional 10 Pa (95 % CI 12–28 %; zone-days treated as independent, so the interval is optimistic).
-
-Why exceedance is not sufficient: (1) the paper's threshold is location- and state-dependent, while the model uses one fixed value — the presence and strength of a weak layer, not modelled here, is probably the main missing factor; (2) control missions are fired on the most heavily loaded days and remove slabs before they can release naturally; (3) the stress counts only the last 72 h of loading; (4) some naturals on hotspot days go unrecorded, so the true fraction is higher (§3.6).
+Why heavy loading is not sufficient: (1) the release depends on the weak layer's state and the existing slab stress, neither of which is in the model, and that is probably the main missing factor; (2) control missions are fired on the most heavily loaded days and remove slabs before they can release naturally; (3) the stress counts only the last 72 h of loading; (4) some naturals on loaded days go unrecorded, so the true fraction is higher (§3.6).
 
 **Control missions cannot be treated as simple censoring.** Of the 15 natural zone-days in 2009–2021 (control records end 2021-05-04), 10 fall on a control day or the day after. Crews go out after storms — when natural cycles happen — and that is also when observers are on site to see and log naturals. Removing control days therefore removes most of the naturals too (the remaining 5 all fall on hotspot days, H = 1.0, but that is too few to interpret). This also suggests the natural record is tied to observer presence: naturals between missions are likely logged late, with estimated dates, or not at all. §3.6 tests how far this could bias the results by treating the record as positive-unlabelled.
 
 ![Threshold analysis](../figures/seven_sisters_threshold_analysis.png)
 
-*Figure 1. Left: hit rate, false-alarm rate and Peirce skill against the stress-margin threshold (72-h loading; top axis: equivalent new SWE on a 45° slope); grey band = 95 % CI of the best threshold. Right: hotspot days per season above 30 Pa and natural slab days per path (labels: naturals on a hotspot day / all naturals).*
+*Figure 1. Left: hit rate, false-alarm rate and Peirce skill against a cut-off in added stress margin (72-h loading; top axis: equivalent new SWE on a 45° slope). The grey band is the bootstrap 95 % CI of the skill peak. The curve is flat across it, so no sharp threshold is visible. Right: zone-days per season with hotspot stress above 30 Pa (the upper half of added stress) and natural slab days per path (labels: naturals on such a day / all naturals). The ranking is the same for any cut from 15 to 140 Pa.*
 
 ### 3.2 Avalanche size
 
@@ -137,27 +137,34 @@ Larger naturals follow higher hotspot stress and more stressed area, but weakly:
 
 Caveats: the release day's load includes any hours after the release; daily resolution cannot separate *fast* from *recent* loading; and naturals are logged when observers are out, which is often during or just after storms (§3.1; tested in §3.6). Hour-by-hour stress for the 26 naturals that have a release time is in §3.4.
 
-This supports the reading that recent loading drives natural release and older load does not count — consistent with older load having strengthened (sintering) or relaxed, and with the excess-stress / time-to-failure relation. It does not by itself establish shear-initiated nucleation; a normal-stress-only variant of the stress model would be the next discriminating test.
+This supports the reading that recent loading drives natural release and older load does not count — consistent with older load having strengthened (sintering) or relaxed, and with the excess-stress / time-to-failure relation. It does not by itself establish shear-initiated nucleation; the normal-stress variant in §3.5 is the discriminating test.
 
 ### 3.4 Hotspot stress before timed releases (anecdotal)
 
-- **Stress builds through the day and fastest near release.** Median hotspot stress was 16 Pa at −12 h, 28 Pa at −6 h and 35 Pa at release, so over half of the 24-h stress came in the last 12 h. 18 of 26 were at or above the 30 Pa threshold of §3.1 at release.
-- **Most releases came while stress was still rising.** In 18 of 26, hotspot stress rose by more than 1 Pa in the last 3 h. The 8 flat or slightly falling cases are 2019-01-07, 2019-11-30 (#1, #2 and #3), 2022-12-14, 2023-12-25, 2025-03-23 and 2026-03-15; three of them have estimated times.
-- **At the station, loading was going on before every release.** In 22 of 26, wind was above the transport threshold in at least 5 of the 6 hours before release; this is true in 40 % of winter hours. The other four had snowfall in the last 6 h (2023-12-02, and 2024-03-14 on #3 and #4, near-calm with 10 mm SWE in 6 h) or NW transport in 4 of the last 6 h (2023-12-25). Snow had last increased within 6 h of release in 15 of 26. None released after both snowfall and transport had stopped. In all 8 cases where modelled hotspot stress was flat, the station still shows transport; the model deposits it away from the hotspot.
-- **Some releases came from wind alone.** 2020-12-16 and 2022-11-28 (#6) and 2023-12-25 (#3) had no new snow at the station in the 24 h before release. These are also the events furthest below the threshold (5–20 Pa). Either the model underestimates wind loading there, or load from before the 24-h window mattered.
+The 21 storms with a timed natural give a built-in comparison: the 26 paths that released against the 79 paths that were loaded by the same storms over the same hours and did not release.
+
+| Hotspot stress, from −24 h | Released paths (26) | Other paths, same storms (79) |
+|---|---|---|
+| Median at −24 / −12 / −6 / 0 h | 1 / 16 / 28 / 35 Pa | 0 / 12 / 22 / 30 Pa |
+| Share of the 24-h stress added in the last 12 h | 47 % | 49 % |
+| Still rising in the last 3 h (> 1 Pa) | 18 of 26 (69 %) | 55 of 79 (70 %) |
+| Faster loading in the last 6 h than in the 6 h before | 13 of 26 (50 %) | 47 % |
+| Stress added in the 6 h after the release time | +6 Pa | +5 Pa |
+
+- **The hourly stress curve doesn't separate released from non-released paths.** Released paths sit slightly higher, but their curves have the same shape. Stress builds through the storm, is still rising at the release hour on about 70 % of paths either way, and keeps rising after it. Stress rising at release, and over half of it coming in the last 12 h, describe the storm, not the release.
+- **Loading rate picks the path no better than the stress level.** Within a storm, the stress level at release ranks the released path above the others in 70 % of comparisons. The rate over the last 3 h does 59 %, over the last 6 h 62 %, and from −12 to −6 h 68 %. (The 24-h rate is the stress level divided by 24, since stress is counted from −24 h.) The released path had the highest hotspot stress of the five in 9 of 26 cases (about 5 expected by chance). Wind-loaded storms separate the paths clearly, for example 2013-12-01 (#6) and 2024-01-13 (#3). Snowfall-only storms load all paths almost equally, for example 2024-03-14 and 2025-03-04.
+- **Releases don't follow the fastest loading.** The fastest hourly increase came a median of 11 h before release (range 0–22 h).
+- **At the station, loading was going on before every release.** In 22 of 26, wind was above the transport threshold in at least 5 of the 6 hours before release; this is true in 40 % of winter hours. The other four had snowfall in the last 6 h (2023-12-02, and 2024-03-14 on #3 and #4, near-calm with 10 mm SWE in 6 h) or NW transport in 4 of the last 6 h (2023-12-25). Snow had last increased within 6 h of release in 15 of 26. None released after both snowfall and transport had stopped.
+- **Some releases came from wind alone.** 2020-12-16 and 2022-11-28 (#6) and 2023-12-25 (#3) had no new snow at the station in the 24 h before release. These are also the events with the lowest modelled stress (5–20 Pa). Either the model underestimates wind loading there, or load from before the 24-h window mattered.
 - **Cold storm releases.** Temperature at release was −4 to −19 °C. Even the afternoon spring events (2020-03-22 13:30, 2024-05-07 16:00–17:00) were near −9 °C, in snow and wind. Only 2025-03-23 (#1, 15:33, −4 °C) could have had a sun or warming component.
-- **Picking the path within a storm is weak hour by hour.** The released path had the highest hotspot stress of the five in 9 of 26 cases (about 5 expected by chance). Wind-loaded storms separate the paths clearly, for example 2013-12-01 (#6) and 2024-01-13 (#3). Snowfall-only storms load all paths almost equally, for example 2024-03-14 and 2025-03-04.
 - **The release-day window includes load after the slide.** In 20 of 26 cases snow kept falling later the same day; in 8 the post-release share was larger than the 24 h before release (2024-03-14: 20 mm before, 20 mm after). The release-day AUC in §3.3 is therefore somewhat optimistic.
+- **This window can't test excess stress vs time to release (prediction 6).** Measured from the first hour above 5 Pa, the time to release *grows* with stress at release (ρ = 0.56, p = 0.003), the opposite of T ≈ α / (τ − τ_thresh). But the window starts at −24 h, so storms that load for longer both reach higher stress and show a longer delay. The test needs loading counted from storm onset (§5).
 
-This is anecdotal. There is no matching set of hourly storms without naturals; release times are converted as MST (UTC−7), so March–May times may be an hour off; snowfall resolves in 2.5 mm steps; and observers on the highway mostly see slides during storm operations, so releases after storms may be under-recorded (§3.6). Still, the pattern is the one expected if loading has to outpace weak-layer healing: release during active loading, mostly within hours of the last increment.
-
-![Stress before timed releases](../figures/seven_sisters_event_stress_timeline.png)
-
-*Figure 2. Hotspot stress margin (2nd-highest cell; station snow plus MicroMet wind deposition, accumulated from −24 h) for the 26 timed natural slabs, aligned at release. Colour = path; bold = median; dotted = after release; dashed line = 30 Pa threshold.*
+**Reading.** The hourly analysis confirms that naturals released during storms: cold, with wind transport or snowfall still going on, and none after loading had stopped. That fits loading having to outpace weak-layer healing, but it is a property of the storms, and the same storms loaded the paths that did not release in the same way. Beyond that, the hourly stress adds nothing to the daily analysis (§3.3): it doesn't show what made one path release and not another, or why at that hour. Caveats: release times are converted as MST (UTC−7), so March–May times may be an hour off; snowfall resolves in 2.5 mm steps; and observers on the highway mostly see slides during storm operations, so releases after storms may be under-recorded (§3.6).
 
 ![Stress before timed releases, by storm](../figures/seven_sisters_event_stress_panels.png)
 
-*Figure 3. The same per storm, for all five paths. Bold lines with dots: released paths and release times. Faint dashed: paths that did not release. Grey: stress from snowfall alone at the steepest open cell — the gap above it is wind loading.*
+*Figure 2. Hotspot stress margin (2nd-highest cell; station snow plus MicroMet wind deposition, accumulated from −24 h) per storm with a timed natural, for all five paths. Bold lines with dots: released paths and release times. Faint dashed: paths that did not release. Grey: stress from snowfall alone at the steepest open cell — the gap above it is wind loading.*
 
 ### 3.5 Shear or normal stress? (the stress-variant test)
 
@@ -183,15 +190,15 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 
 ### 3.6 The record as positive-unlabelled data
 
-**The problem.** A zone-day with no recorded natural is *unlabelled*, not a confirmed day without one: a natural may have released unseen. Every model in this project therefore estimates the probability of a **recorded** natural, P(natural | load) × P(recorded | natural, conditions). If the recording probability were constant, this would cost little. The unseen naturals hidden among the "negatives" pull AUCs down, but naturals are a few per thousand zone-days, so even if half went unseen the AUCs would move by < 0.01. Rate ratios and the threshold estimate would be unbiased; absolute rates, such as the 0.2–0.6 % of hotspot days that release (§3.1), would be lower bounds. The real risk is that recording depends on conditions that also raise the predictor: observers are out after storms (§3.1).
+**The problem.** A zone-day with no recorded natural is *unlabelled*, not a confirmed day without one: a natural may have released unseen. Every model in this project therefore estimates the probability of a **recorded** natural, P(natural | load) × P(recorded | natural, conditions). If the recording probability were constant, this would cost little. The unseen naturals hidden among the "negatives" pull AUCs down, but naturals are a few per thousand zone-days, so even if half went unseen the AUCs would move by < 0.01. Rate ratios and the shape of the rate curve would be unbiased; absolute rates, such as the 0.2–0.6 % of hotspot days that release (§3.1), would be lower bounds. The real risk is that recording depends on conditions that also raise the predictor: observers are out after storms (§3.1).
 
-**What is seen.** While the pass is open, naturals that reach US-6 are almost always found, because the debris has to be cleared. Naturals that stop mid-path are seen only when someone looks. The record agrees: in 2009–2021 (the terminus is not recorded after that), 8 of the 9 road-reaching natural zone-days have a known date, against 3 of the 5 that stopped mid- or top-path. None of the three naturals below 30 Pa reached the road: two stopped mid-path and one has no terminus recorded.
+**What is seen.** While the pass is open, naturals that reach US-6 are almost always found, because the debris has to be cleared. Naturals that stop mid-path are seen only when someone looks. The record agrees: in 2009–2021 (the terminus is not recorded after that), 8 of the 9 road-reaching natural zone-days have a known date, against 3 of the 5 that stopped mid- or top-path. None of the three naturals in the least loaded half of zone-days (< 30 Pa) reached the road: two stopped mid-path and one has no terminus recorded.
 
 **Tests** (`src/pu_analysis.py`):
-1. *Tipping point.* Suppose naturals in a low-detection class of zone-days are recorded with relative probability r. Then each recorded natural there stands for 1/r naturals (inverse-propensity weighting), and every result is recomputed for r from 1 down to 0.05. Two classes are used: zone-days below the threshold (hotspot stress < 30 Pa), and quiet days (72-h new snow < 5 mm SWE, when crews are not out).
+1. *Tipping point.* Suppose naturals in a low-detection class of zone-days are recorded with relative probability r. Then each recorded natural there stands for 1/r naturals (inverse-propensity weighting), and every result is recomputed for r from 1 down to 0.05. Two classes are used: lightly loaded zone-days (hotspot stress < 30 Pa, the least loaded half), and quiet days (72-h new snow < 5 mm SWE, when crews are not out).
 2. *Subsets where unlabelled ≈ negative.* (a) Only road-reaching naturals count as positives. Zone-days with other naturals, or with no terminus, are dropped (2009–2021). (b) Observer days: a control day or the day after (2009–2021). (c) Only known-date naturals.
 
-| Low-detection class, r | Day AUC, 72-h P99 (95 % CI) | Day AUC, 24-h hotspot (CI) | Within-day AUC | Rate ≥ 80 Pa ÷ < 30 Pa | Best threshold |
+| Low-detection class, r | Day AUC, 72-h P99 (95 % CI) | Day AUC, 24-h hotspot (CI) | Within-day AUC | Rate ≥ 80 Pa ÷ < 30 Pa | Peirce-best cut |
 |---|---|---|---|---|---|
 | none (r = 1) | 0.76 (0.69–0.82) | 0.83 (0.74–0.89) | 0.75 | 20× | 30 Pa |
 | below 30 Pa, r = 0.5 | 0.72 (0.64–0.81) | 0.80 (0.72–0.88) | 0.74 | 10× | 26 Pa |
@@ -202,7 +209,7 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 | quiet days, r = 0.1 | 0.60 (0.52–0.76) | 0.72 (0.61–0.85) | 0.80 | 3.3× | 26 Pa |
 | quiet days, r = 0.05 | 0.58 (0.48–0.73) | 0.70 (0.56–0.84) | 0.81 | 2.4× | 26 Pa |
 
-| Subset (2009–2021 unless noted) | Zone-days | Naturals | Day AUC, 72-h P99 (CI) | Day AUC, 24-h hotspot | Rate ≥ 80 ÷ < 30 Pa | Best threshold | Within-day, shear margin / normal stress |
+| Subset (2009–2021 unless noted) | Zone-days | Naturals | Day AUC, 72-h P99 (CI) | Day AUC, 24-h hotspot | Rate ≥ 80 ÷ < 30 Pa | Peirce-best cut | Within-day, shear margin / normal stress |
 |---|---|---|---|---|---|---|---|
 | All naturals | 10,795 | 15 | 0.70 (0.62–0.81) | 0.78 | 11× | 32 Pa | 0.78 / 0.70 |
 | Road-reaching naturals only | 10,789 | 9 | 0.78 (0.71–0.85) | 0.92 | none below 30 Pa | 37 Pa | 0.72 / 0.64 |
@@ -212,20 +219,20 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 | Known-date naturals only, 2009–2026 | 16,119 | 26 | 0.77 (0.70–0.84) | 0.86 | 18× | 34 Pa | 0.73 / 0.64 |
 
 **Findings.**
-- **The threshold and rate pattern survive unless detection on unloaded days is about 10× lower.** With the below-threshold class, the best threshold stays at 26–30 Pa down to r = 0.2. The rate ratio stays ≥ 2 down to r = 0.1, and the 72-h day AUC's lower bound reaches 0.5 near r = 0.1. With the quiet-day class, the threshold (26–30 Pa) and a rate ratio ≥ 2.4 survive every r tested. Eight of the 11 quiet-day naturals followed wind loading with little new snow and sit above 30 Pa anyway. The 24-h day AUC (lower bound ≥ 0.56) and path picking (≥ 0.70) survive every r in both classes.
-- **The best-labelled naturals show the relation most strongly.** Road-reaching naturals give a day AUC of 0.78 (0.92 for the 24-h stress), the clearest threshold (Peirce skill 0.58 vs 0.39 for all naturals) and none in 5,396 zone-days below 30 Pa. If the threshold were made by naturals going unseen on quiet days, the class that is almost always found would show it weakest. One caveat: reaching the road takes a larger avalanche, and larger naturals follow higher stress (§3.2), so this comparison mixes detection with size. The five mid-path naturals show little timing skill (AUC 0.58, two with estimated dates), but they pick the path well (0.85).
-- **Observer days are not a clean subset, because control pre-empts naturals.** On a control day or the day after, observers are present. But on 58 % of those zone-days, explosives had released a slab on the same path that day or the day before (64 % at ≥ 80 Pa). Those zone-days are naturals pre-empted by control, not negatives, and they are removed preferentially at high stress. One cycle also dominates the 10 naturals: on 2019-11-30, Sisters #1–#3 released naturally around 10:00 during a closure, before control at 12:45. Two of them (Sisters #1 and #2) came at 15–26 Pa, and they are two of the record's three naturals below 30 Pa. With the pre-empted paths and that day removed, the subset gives AUC 0.59 (24-h: 0.81), but on 6 naturals, all on storm days with a narrow stress range. So on a controlled path, unlabelled zone-days mix three kinds: true negatives, unseen naturals and pre-empted naturals. Pre-emption removes high-stress positives, so in the full record it works *against* the model, the opposite of detection bias.
+- **The rising rate survives unless detection on lightly loaded days is about 10× lower.** With the lightly loaded class, the rate ratio stays ≥ 2 down to r = 0.1, and the 72-h day AUC's lower bound reaches 0.5 near r = 0.1. With the quiet-day class, a rate ratio ≥ 2.4 survives every r tested. Eight of the 11 quiet-day naturals followed wind loading with little new snow and sit in the upper half of added stress anyway. The Peirce-best cut moves around (14–30 Pa), which is expected on a flat skill curve (§3.1) and is not read as a threshold. The 24-h day AUC (lower bound ≥ 0.56) and path picking (≥ 0.70) survive every r in both classes.
+- **The best-labelled naturals show the relation most strongly.** Road-reaching naturals give a day AUC of 0.78 (0.92 for the 24-h stress), the best separation (Peirce skill 0.58 vs 0.39 for all naturals) and none in the 5,396 least loaded zone-days (< 30 Pa). If the rising rate were made by naturals going unseen on quiet days, the class that is almost always found would show it weakest. One caveat: reaching the road takes a larger avalanche, and larger naturals follow higher stress (§3.2), so this comparison mixes detection with size. The five mid-path naturals show little timing skill (AUC 0.58, two with estimated dates), but they pick the path well (0.85).
+- **Observer days are not a clean subset, because control pre-empts naturals.** On a control day or the day after, observers are present. But on 58 % of those zone-days, explosives had released a slab on the same path that day or the day before (64 % at ≥ 80 Pa). Those zone-days are naturals pre-empted by control, not negatives, and they are removed preferentially at high stress. One cycle also dominates the 10 naturals: on 2019-11-30, Sisters #1–#3 released naturally around 10:00 during a closure, before control at 12:45. Two of them (Sisters #1 and #2) came at 15–26 Pa, and they are two of the record's three naturals in the least loaded half of zone-days. With the pre-empted paths and that day removed, the subset gives AUC 0.59 (24-h: 0.81), but on 6 naturals, all on storm days with a narrow stress range. So on a controlled path, unlabelled zone-days mix three kinds: true negatives, unseen naturals and pre-empted naturals. Pre-emption removes high-stress positives, so in the full record it works *against* the model, the opposite of detection bias.
 - **The shear vs normal test holds in every subset.** The shear margin picks the released path better than normal stress on road-reaching naturals (0.72 vs 0.64), known-date naturals (0.73 vs 0.64), mid-path naturals (0.85 vs 0.80) and observer days (0.75 vs 0.68). Path picking compares paths on the same day, so a day-level observer effect cancels. It would be biased only if paths differ in how visible they are from the road.
 
-**Reading.** Unrecorded naturals do change what the model is: it predicts *recorded* naturals, its absolute rates are lower bounds, and calibrated probabilities would need a detection model (§5, item 4). They do not change the conclusions. The results most exposed to observer bias are the threshold, the rate trend and day skill (predictions 2–3). They hold unless detection on unloaded days is roughly an order of magnitude lower than on loaded days, and the naturals that are almost always found show them more clearly. Path picking, and with it the one test that favours shear over normal stress (prediction 5), is largely immune.
+**Reading.** Unrecorded naturals do change what the model is: it predicts *recorded* naturals, its absolute rates are lower bounds, and calibrated probabilities would need a detection model (§5, item 4). They do not change the conclusions. The results most exposed to observer bias are the rate trend and day skill (predictions 2–3). They hold unless detection on unloaded days is roughly an order of magnitude lower than on loaded days, and the naturals that are almost always found show them more clearly. Path picking, and with it the one test that favours shear over normal stress (prediction 5), is largely immune.
 
 ---
 
 ## 4. Limitations
 
 - **Same model, same caveats.** Loading comes from the wind model and stress model of the [companion note](terrain_analysis_report.md), with its limitations: modelled, not measured, loading; saltation only; one snow station; SNOTEL SWE in 2.5 mm steps.
-- **The threshold** is an increment from 72-h loading, assumes one value for all zones and days, and has a wide interval (§3.1).
-- **Weak-layer state is not modelled.** This is the most likely reason exceeding the stress threshold rarely produces a natural (§3.1).
+- **No threshold value.** The model gives only the stress added by recent loading, not the existing slab stress (≈ 0.5–2 kPa) or the weak layer's strength. Added stress on natural days spreads widely, and the skill curve is flat from ~25 to 70 Pa. The record supports a rising release rate, not a threshold in pascals (§1, §3.1).
+- **Weak-layer state is not modelled.** This is the most likely reason heavy loading rarely produces a natural (§3.1).
 - **Observation timing.** Two-thirds of 2009–2021 naturals were logged on a control day or the day after; naturals are seen when observers are out, mostly during and just after storms. The record is positive-unlabelled: days without a recorded natural are not confirmed negatives, so the models predict *recorded* naturals and absolute rates are lower bounds. The main results survive unless naturals on unloaded days are recorded about 10× less often (§3.6). Many dates are estimated, and only 26 records have a release time.
 - **Daily vs hourly.** The 24/48/72-h windows are calendar days and include load after the release (§3.4). Release times are converted as MST, so March–May times may be an hour off.
 - **Shear vs collapse.** On a given cell shear and normal stress scale with the same load, so timing can't separate them; only the slope weighting can (§3.5). That test favours shear but can't separate shear-driven initiation from shear-driven sliding after a collapse.
@@ -234,9 +241,9 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 
 ## 5. Next steps
 
-1. **Excess stress vs time to release**: slow shear nucleation predicts that a larger excess stress shortens the delay between the start of loading and release. Rebuild the release-day window to end at the release time, and collect more releases with accurate times.
+1. **Excess stress vs time to release**: slow shear nucleation predicts that a larger excess stress shortens the delay between the start of loading and release. The fixed 24-h window of §3.4 can't test this: it cuts off long storms, which then show both higher stress and a longer delay. Count loading from each storm's onset, end the window at the release time, and collect more releases with accurate times.
 2. **Separate initiation from sliding**: the stress-variant test (§3.5) can't tell shear-driven initiation from shear-driven sliding after a collapse. Repeat it with the slope gate raised (e.g. normal stress only on slopes > 35°) and with patch-scale stress (hotspots at the critical-crack-length scale vs whole-slab driving stress), to see which scale carries the shear signal.
-3. **Weak-layer information**: add a snowpack indicator (e.g. persistent weak layer present, from CAIC observations or a snowpack model such as SNOWPACK driven by CALVP/LBAC2) to the threshold analysis — the step most likely to turn "threshold exceeded" into "release likely".
+3. **Weak-layer information**: add a snowpack indicator (e.g. persistent weak layer present, from CAIC observations or a snowpack model such as SNOWPACK driven by CALVP/LBAC2) to the release-rate analysis — the step most likely to turn "heavily loaded" into "release likely", and the only route to a threshold measured against the weak layer's actual stress and strength.
 4. **Observation timing**: two-thirds of naturals were logged on a control day or the day after, so the record is tied to when crews are out. A CDOT mission log (including missions without results, and after 2021) would let control be modelled properly — as both a slab-removal and an observation process — instead of as simple censoring (§3.1). With it, the record can be fitted as positive-unlabelled data with an explicit detection model, as in ecological occupancy models (MacKenzie et al. 2002): latent release × probability of being recorded, which depends on observer effort, road status and terminus. That would turn the model's output from "recorded natural" into a calibrated release probability (§3.6).
 5. **Field observation**: bed-surface and crown geometry of naturals vs skier-triggered slabs; seismic or acoustic monitoring for slow precursors in a start zone such as Sister #1's west wall.
 
@@ -247,9 +254,10 @@ On any one cell, shear stress (g·SWE·sinθ cosθ), the shear margin (g·SWE·c
 Run the wind model and storm test first (see the [companion note](terrain_analysis_report.md), Appendix B), then:
 
 ```bash
-python src/threshold_analysis.py --site sisters                   # stress threshold, release rate, size (§3.1–3.2)
+python src/threshold_analysis.py --site sisters                   # release rate vs added stress, size (§3.1–3.2)
 python src/loading_rate.py --site sisters                         # 24/48/72-h windows, loading rate (§3.3)
 python src/event_stress_timeline.py --site sisters                # hourly stress before timed releases (§3.4)
+python src/event_rate_compare.py --site sisters                   # released vs non-released paths, same storms (§3.4)
 for v in normal normal30 shear; do                                # stress variants (§3.5), ~7 min each
     python src/micromet_loading.py --site sisters --stress $v --tag _st_$v
 done

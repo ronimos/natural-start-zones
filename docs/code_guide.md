@@ -68,6 +68,7 @@ python src/threshold_analysis.py --site sisters          # stress threshold, rel
 python src/loading_days.py --site sisters                # loading days by wind direction vs natural days
 python src/loading_rate.py --site sisters                # 24/48/72-h loading windows; loading rate at fixed load
 python src/event_stress_timeline.py --site sisters       # hourly hotspot stress before timed releases (~1 min)
+python src/event_rate_compare.py --site sisters          # released vs non-released paths in the same storms
 python src/pu_analysis.py --site sisters                 # record as positive-unlabelled data: tipping point, clean subsets (~1 min)
 ```
 
@@ -94,6 +95,7 @@ MicroMet sensitivity runs: `--eta 15|60` (curvature length, m) or `--lf 50|200` 
 | `stress_variant_test.py` | Shear margin vs normal stress vs pure shear as the stress per unit load: day skill, path picking, per-path pattern (needs the `--stress` runs of `micromet_loading.py`); with `--variants`/`--out`, compares any set of tagged runs (e.g. the slope-resolution runs) |
 | `hotspot_slope_check.py` | Slope of hotspot vs other open start-zone cells from the drone DSM (0.25–3 m) and lidar (1–2 m), against the model's 2 m slope |
 | `event_stress_timeline.py` | Hour-by-hour hotspot stress (snowfall + MicroMet wind deposition) from 24 h before each natural with a release time, plus station weather around release |
+| `event_rate_compare.py` | Compares hourly stress build-up and loading rate on released vs non-released paths in the same storms (release note §3.4) |
 | `pu_analysis.py` | The natural record as positive-unlabelled data: terminus and date certainty of naturals; tipping-point reweighting (how much less often naturals on unloaded or quiet days would have to be recorded to erase each result); subsets where unlabelled ≈ negative (road-reaching naturals, observer days, known dates), with the shear vs normal path-picking test (needs the `--stress normal` run for that column) |
 | `terrain_util.py`, `avl_data.py` | DEM I/O and terrain attributes; avalanche CSV loading |
 
@@ -109,7 +111,8 @@ MicroMet sensitivity runs: `--eta 15|60` (curvature length, m) or `--lf 50|200` 
 | `stress_hotspots.png` | Fetch-index stress hotspots |
 | `threshold_analysis.png` | Skill vs stress threshold; hotspot days vs natural days per path |
 | `loading_days.png` | Loading days per season by wind direction and path, with natural days |
-| `event_stress_timeline.png`, `event_stress_panels.png` | Hotspot stress from 24 h before each timed natural, aligned at release and per storm |
+| `event_stress_timeline.png`, `event_stress_panels.png` | Hotspot stress from 24 h before each timed natural, aligned at release and per storm (only the per-storm panels are used in the release note) |
+| `event_rate_compare.csv` | Per storm and path: stress at −24 to +6 h, loading rates, onset lag, released or not |
 | `pu_tipping_point.csv`, `pu_subsets.csv`, `pu_composition.csv` | Positive-unlabelled checks (release note §3.6) |
 | `report.txt` | Zone terrain metrics, correlations and nucleation-potential summary |
 | `*.csv` | Tables behind every result in the report |
